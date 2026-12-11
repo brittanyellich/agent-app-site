@@ -1,0 +1,43 @@
+# agentapps.at local prototype
+
+Run `npm ci` and `npm run dev` to preview the public Worker. To open the publisher prototype, run `npm run build` and `python3 server.py`, then visit `http://127.0.0.1:8765/apps/manage/`. Wrangler’s public assets exclude the publisher editor and OAuth metadata.
+
+The landing page uses a shared sticky stage on desktop with static compositions on mobile and when reduced motion is enabled. The BookHive captures and illustrated frame are supplied assets. The Tabhoard dragon comes from the Tabhoard repository’s public/favicon-192.png. Riley, Sam, the square-headed agent, and the lavender background come from Crate’s original landing/public/intro-art layers in collectivesocial/crate. The stage uses CSS background sizing to frame the original transparent canvas layers. The BookHive demo images replace the real profile photo with Riley and obscure the other titles. The direct Tabhoard-to-BookHive readback still needs a real-account check.
+
+The library and JSON search read curated entries in `showcase.json`. Entries can describe an in-progress showcase app. A publishable listing requires an MCP URL.
+
+## Publishing design
+
+The draft `at.agentapps.listing` Lexicon describes a public listing written to the publisher's repo. The website indexes reviewed listings by AT URI. The publishing service should validate HTTPS URLs before writing. The Lexicon's URI format alone does not enforce HTTPS.
+
+The proposed MCP exposes public `search_apps` over the same index and authenticated `publish_app` with a listing preview before consent. A web form could share the same write path. Moderation, indexing live records, and the MCP server are pending. The Lexicon has not been published.
+
+Proposed addition to the Kit's publishing guide once the listing flow exists: “List your app on agentapps.at so people and agents can find it. Publish a listing from your Atmosphere account with the app's name, what it does, its setup page, and its HTTPS MCP endpoint.” Keep the Kit, website, and each app in their own repositories.
+
+The homepage ecosystem badges use the six app marks featured by [PDSls](https://pdsls.dev/), sourced from its public logo files and stylesheet.
+
+## Publisher editor
+
+Open `/apps/manage/` to draft listings or sign in with AT Protocol OAuth. Choose an existing Agent Apps listing to edit it, or import an existing AT Store listing from the signed-in account. Imported AT Store listings retain their record keys even when the website URL changes. Checking Lexicon Community or AT Store includes that destination in the next reviewed publish. Unchecking leaves its existing record alone.
+
+- The required Agent Apps listing has an explicit HTTPS MCP endpoint. The community profile and AT Store listing can carry it as a labeled link.
+- A single name, summary, primary URL, source URL, and artwork can be reused. The community profile takes a short description and optional long description. AT Store maps the summary to its tagline and additionally needs a stable slug, a category key, and an uploaded icon blob. The community profile can reuse the icon and cover as HTTPS URLs or use blobs with alt text.
+- The editor lists existing Agent Apps records in the signed-in repository and preserves record keys, creation timestamps, and fields outside the form. A community profile uses the singleton key `self`, so a publisher with multiple distinct apps needs to use each app’s account for its canonical profile. A community entry is for a catalog reference and is a separate record.
+- The publish confirmation identifies all selected destinations. Record writes share a repository batch with a commit precondition, so record changes either succeed together or fail together.
+
+References: [AT Store listing schema](https://github.com/ATProtocol-Community/ATStore/blob/main/lexicons/fyi/atstore/listing/detail.json) and [Lexicon Community app namespace](https://lexicon.community/lexicons/#app).
+
+## Cloudflare deployment
+
+The website lives in [bluesky-social/agent-app-site](https://github.com/bluesky-social/agent-app-site). The Worker serves `dist/` as static assets and handles `GET /api/apps` from the same curated `showcase.json` as the prototype server.
+
+- `npm ci` installs the locked Wrangler version. Use Node 22 or later.
+- `npm run dev` previews the Worker locally, including the static routes and API.
+- `npm run check` checks browser scripts and runs the Worker tests.
+- `npm run deploy:check` builds a deployment bundle without uploading it.
+
+Pull requests and pushes to `main` run checks. Production deployment is a manual run of **Check and deploy Agent Apps** from `main`. Configure the GitHub `production` environment with a `CLOUDFLARE_API_TOKEN` secret and a `CLOUDFLARE_ACCOUNT_ID` variable. Use a deployment token authorized for Workers and the `agentapps.at` zone. The Worker configuration declares `agentapps.at` as its custom domain. Check existing records and routes for that hostname in Cloudflare before the first production run.
+
+Before enabling production deployment, verify Tabhoard's result in BookHive using a demo account, and confirm the curated listings and links. After deployment, exercise the homepage, About page, library, `/api/apps?q=save%20books`, and `/llms.txt` on the custom domain. Verify that `/apps/manage/` and `/oauth-client-metadata.json` return 404 in the public release. The publisher uses the official browser OAuth SDK and an HTTPS client metadata document at `/oauth-client-metadata.json`. It requests create/update access to the three listing collections and permission to upload images. Image files are uploaded to the signed-in publisher’s PDS, then selected records are created or updated in one repository batch guarded by its commit CID. AT Store requires an uploaded icon for a new listing. New uploads replace the corresponding icon, cover, or screenshot set. Existing blobs are retained when no replacement is selected.
+
+The public library still uses curated entries. Live indexing of the publisher-owned Agent Apps collection and live-account acceptance are pending. The registry flags the browser OAuth SDK’s transitive Zod 3 dependency for an oversized-input denial-of-service advisory. No compatible patched version is available in that dependency line. Review or resolve it before production rollout.

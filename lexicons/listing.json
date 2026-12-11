@@ -1,0 +1,120 @@
+{
+  "lexicon": 1,
+  "id": "at.agentapps.listing",
+  "defs": {
+    "main": {
+      "type": "record",
+      "key": "tid",
+      "record": {
+        "type": "object",
+        "required": [
+          "name",
+          "description",
+          "setupUrl",
+          "mcpUrl",
+          "createdAt"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxGraphemes": 80,
+            "maxLength": 320
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxGraphemes": 500,
+            "maxLength": 2000
+          },
+          "setupUrl": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2048
+          },
+          "mcpUrl": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2048,
+            "description": "Public HTTPS MCP endpoint for the app."
+          },
+          "sourceUrl": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2048
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "datetime"
+          },
+          "iconUrl": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2048
+          },
+          "heroUrl": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2048
+          },
+          "heroAlt": {
+            "type": "string",
+            "maxLength": 1000,
+            "maxGraphemes": 300
+          },
+          "profileUri": {
+            "type": "string",
+            "format": "at-uri",
+            "description": "Canonical community.lexicon.app.profile record for this app."
+          },
+          "storeUri": {
+            "type": "string",
+            "format": "at-uri",
+            "description": "Optional fyi.atstore.listing.detail record for this app."
+          },
+          "images": {
+            "type": "array",
+            "maxLength": 22,
+            "items": {
+              "type": "ref",
+              "ref": "#image"
+            }
+          }
+        }
+      }
+    },
+    "image": {
+      "type": "object",
+      "required": [
+        "purpose",
+        "image",
+        "alt"
+      ],
+      "properties": {
+        "purpose": {
+          "type": "string",
+          "knownValues": [
+            "icon",
+            "cover",
+            "screenshot"
+          ]
+        },
+        "image": {
+          "type": "blob",
+          "accept": [
+            "image/png",
+            "image/jpeg",
+            "image/webp",
+            "image/gif"
+          ],
+          "maxSize": 12000000
+        },
+        "alt": {
+          "type": "string",
+          "maxLength": 1000,
+          "maxGraphemes": 300
+        }
+      }
+    }
+  }
+}

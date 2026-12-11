@@ -1,0 +1,19 @@
+{
+  "client_id": "https://agentapps.at/oauth-client-metadata.json",
+  "client_name": "Agent Apps",
+  "client_uri": "https://agentapps.at/",
+  "redirect_uris": [
+    "https://agentapps.at/apps/manage/"
+  ],
+  "grant_types": [
+    "authorization_code",
+    "refresh_token"
+  ],
+  "response_types": [
+    "code"
+  ],
+  "scope": "atproto repo:at.agentapps.listing?action=create&action=update repo:community.lexicon.app.profile?action=create&action=update repo:fyi.atstore.listing.detail?action=create&action=update blob:image/*",
+  "token_endpoint_auth_method": "none",
+  "application_type": "web",
+  "dpop_bound_access_tokens": true
+}

@@ -1,0 +1,20 @@
+{
+  "name": "agent-app-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "check": "node --check dist/story.js && node --check dist/library.js && node --check dist/about/layers.js && node --check dist/apps/manage/editor.js && node --test",
+    "deploy:check": "wrangler deploy --dry-run",
+    "deploy": "wrangler deploy",
+    "build": "esbuild src/publisher.js --bundle --minify --format=esm --target=es2022 --outfile=dist/apps/manage/publisher.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "wrangler": "4.173.1"
+  },
+  "dependencies": {
+    "@atproto/common-web": "0.5.22",
+    "@atproto/oauth-client-browser": "0.5.22"
+  }
+}

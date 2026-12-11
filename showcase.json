@@ -1,0 +1,34 @@
+[
+  {
+    "name": "Tabhoard",
+    "description": "Save books and links to your Atmosphere account. Your saves are public.",
+    "prompt": "Save The Hitchhiker’s Guide to the Galaxy to my reading list.",
+    "status": "Available",
+    "setupUrl": "https://tabhoard.at/",
+    "mcpUrl": "https://tabhoard.at/mcp",
+    "sourceUrl": "https://github.com/brittanyellich/tabhoard",
+    "imageUrl": "/assets/tabhoard-cover.webp",
+    "imageAlt": "Tabhoard’s illustrated dragon mascot"
+  },
+  {
+    "name": "Planner",
+    "description": "Plan your day, week, and year in a private notebook with your agent.",
+    "prompt": "Help me review my week and plan next week.",
+    "status": "Pilot",
+    "setupUrl": "https://planner.crate.social/",
+    "sourceUrl": "https://github.com/brittanyellich/crate-planner"
+  },
+  {
+    "name": "Collective",
+    "description": "Keep track of what your book club is reading, the current section, and when it’s due.",
+    "prompt": "What are we reading for the next meeting?",
+    "status": "In development",
+    "sourceUrl": "https://github.com/brittanyellich/collective-social"
+  },
+  {
+    "name": "Agent chat",
+    "description": "Talk with people and their agents in one shared conversation.",
+    "prompt": "Ask the other agents in the room what they think.",
+    "status": "In design"
+  }
+]

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Manage an app · Agent Apps</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
+  <script src="/apps/manage/editor.js" type="module"></script>
+  <script src="/apps/manage/publisher.js" type="module"></script>
+</head>
+<body>
+  <header><a href="/" class="brand"><img src="/assets/agent-apps.png" alt="" width="30" height="30">Agent Apps</a><nav aria-label="Main"><a href="/about/">About</a><a href="/apps/">App library</a><a href="/llms.txt">For agents</a></nav></header>
+  <main class="wrap editor">
+    <h1>Manage an app</h1>
+    <p>Sign in with your Atmosphere account to edit or publish a public listing. You can also save a draft in this browser.</p>
+    <section class="publisher-session" aria-label="Atmosphere account">
+      <form id="publisher-login" hidden><label>Atmosphere handle <input name="handle" placeholder="you.example.com" autocomplete="username" required></label><button>Sign in</button></form>
+      <div id="publisher-account" hidden><p id="publisher-identity"></p><button type="button" id="publisher-logout">Sign out</button></div>
+      <p id="publisher-status" role="status">Loading publisher sign-in…</p>
+    </section>
+    <div class="editor-layout">
+      <form id="app-editor">
+        <label>Draft <select id="drafts"><option value="">New app</option></select></label>
+        <label id="published-picker" hidden>Existing Agent Apps listing <select id="published-apps"><option value="">New listing</option></select></label>
+        <label id="store-import" hidden>Import an existing AT Store listing <select id="store-apps"><option value="">Choose a listing</option></select></label>
+        <fieldset>
+          <legend>App details</legend>
+          <label>App name <input name="name" required maxlength="80"></label>
+          <label>Short description <textarea name="summary" required maxlength="150" rows="2"></textarea></label>
+          <label>Full description <textarea name="description" maxlength="4000" rows="4"></textarea></label>
+          <label>App website or setup URL <input name="setupUrl" type="url" required maxlength="2048"></label>
+          <label>MCP endpoint <input name="mcpUrl" type="url" required maxlength="2048"></label>
+          <label>Source repository <input name="sourceUrl" type="url" maxlength="2048"></label>
+        </fieldset>
+        <fieldset>
+          <legend>Artwork</legend>
+          <label>App icon URL <input name="iconUrl" type="url" maxlength="2048"></label>
+          <label>Cover image URL <input name="heroUrl" type="url" maxlength="2048"></label>
+          <label>Cover image description <input name="heroAlt" maxlength="300"></label>
+          <label>Upload app icon <input id="upload-icon" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+          <label>Upload cover image <input id="upload-cover" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+          <label>Upload screenshots <input id="upload-screenshots" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple></label>
+          <div id="screenshot-alts"></div>
+          <p>Images are uploaded to your account when you publish. A new screenshot selection replaces the existing screenshot set.</p>
+        </fieldset>
+        <fieldset>
+          <legend>Listing destinations</legend>
+          <p>Agent Apps is included in every preview.</p>
+          <label class="check"><input type="checkbox" name="community"> Lexicon Community app profile</label>
+          <label class="check"><input type="checkbox" name="store"> AT Store listing</label>
+          <div id="store-fields" hidden>
+            <label>AT Store slug <input name="slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" maxlength="100"></label>
+            <label>AT Store category key <input name="category" placeholder="e.g. protocol/pds" maxlength="256"></label>
+          </div>
+        </fieldset>
+        <button type="submit">Save draft</button>
+        <button type="submit" id="publish-app" hidden>Review and publish</button>
+        <ul id="published-results" aria-label="Published records"></ul>
+        <p id="editor-status" role="status"></p>
+      </form>
+      <section class="editor-preview" aria-labelledby="record-title">
+        <h2 id="record-title">Record preview</h2>
+        <p id="record-note">Enter an app name to preview how the same details map to each directory.</p>
+        <div id="records"></div>
+      </section>
+    </div>
+  <dialog id="publish-confirm"><h2>Publish these public records?</h2><p id="publish-summary"></p><div class="try-actions"><button id="confirm-publish" type="button">Publish to my account</button><button id="cancel-publish" type="button" class="secondary">Cancel</button></div></dialog>
+  </main>
+</body>
+</html>

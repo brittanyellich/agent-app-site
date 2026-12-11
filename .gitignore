@@ -1,0 +1,7 @@
+node_modules/
+.wrangler/
+__pycache__/
+.dev.vars*
+.env*
+
+dist/apps/manage/publisher.js

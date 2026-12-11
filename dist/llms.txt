@@ -1,0 +1,23 @@
+# Agent Apps
+
+> Find an app your agent can use with your Atmosphere account, or build one with Agent App Kit.
+
+## Find an app
+
+Search this site's library with GET /api/apps?q=<URL-encoded task>, for example GET /api/apps?q=save%20books. The response contains an apps array with capability descriptions, readiness, and setup and MCP URLs where available. Read the app's setup instructions and ask the person before initiating account authorization.
+
+- [App library](/apps.md): App quicklinks and availability.
+- [Tabhoard setup](https://tabhoard.at/): Save books and links. Saves are public.
+
+- [Planner setup](https://planner.crate.social/): Pilot for private planning.
+- [Collective source](https://github.com/brittanyellich/collective-social): Shared book club reading. In development.
+
+## Build an app
+
+- [Agent App Kit](https://github.com/bluesky-social/agent-app-kit): Start by identifying the task, whose identity acts, and who may read and write the data.
+- [Kit publishing guide](https://github.com/bluesky-social/agent-app-kit/blob/main/guides/discovery.md): Prepare an app landing URL and publish a public app profile.
+
+## Understand agent apps
+
+- [Bring your agent to the Atmosphere](/index.md): Follow a saved book from an agent to a reading app.
+- [What makes an agent app?](/about.md): The view, MCP, and the Atmosphere.
