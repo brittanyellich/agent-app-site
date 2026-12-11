@@ -12,27 +12,38 @@ function element(tag, text) {
 
 function card(app) {
   const article = element("article", "");
+  const destination = app.setupUrl ?? app.sourceUrl;
+  const content = element(destination ? "a" : "div", "");
+  if (destination) {
+    content.className = "app-card-link";
+    content.href = destination;
+  }
   if (app.imageUrl) {
     const image = element("img", "");
     image.className = "app-cover";
     image.src = app.imageUrl;
     image.alt = app.imageAlt ?? "";
     image.loading = "lazy";
-    article.append(image);
+    content.append(image);
   }
   const prompt = element("p", app.prompt);
   prompt.className = "prompt";
-  article.append(element("h2", app.name), prompt, element("p", app.description), element("p", app.status));
-  const links = element("div", "");
-  links.className = "links";
-  for (const [label, url] of [["Setup", app.setupUrl], ["Source", app.sourceUrl]]) {
-    if (url) {
-      const link = element("a", label);
-      link.href = url;
-      links.append(link);
-    }
+  content.append(element("h2", app.name), prompt, element("p", app.description), element("p", app.status));
+  if (destination) {
+    const action = element("span", app.setupUrl ? "Visit app →" : "View project source →");
+    action.className = "app-card-action";
+    content.append(action);
   }
-  article.append(links);
+  article.append(content);
+  if (app.setupUrl && app.sourceUrl && app.setupUrl !== app.sourceUrl) {
+    const links = element("div", "");
+    links.className = "links";
+    const link = element("a", "Source");
+    link.href = app.sourceUrl;
+    link.setAttribute("aria-label", `Source for ${app.name}`);
+    links.append(link);
+    article.append(links);
+  }
   return article;
 }
 

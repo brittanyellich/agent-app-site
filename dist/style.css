@@ -135,6 +135,10 @@ header nav a{font-size:.9rem;text-decoration:none;font-weight:650}
   .hero-actions .button{padding-inline:.75rem}
 }
 
+.app-card-link{display:block;text-decoration:none;border-radius:.35rem}
+.app-card-action{display:inline-block;color:var(--accent);font-weight:750}
+.app-card-link:hover .app-card-action,.app-card-link:focus-visible .app-card-action{text-decoration:underline;text-underline-offset:.22em}
+.grid .links{margin-top:.75rem}
 .app-cover{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:.7rem;margin-bottom:1rem}
 .editor{padding:clamp(2rem,6vw,4rem) 0}
 .editor h1{font-size:clamp(2.5rem,7vw,4.4rem)}
