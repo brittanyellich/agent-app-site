@@ -12,7 +12,7 @@ function element(tag, text) {
 
 function card(app) {
   const article = element("article", "");
-  const destination = app.setupUrl ?? app.sourceUrl;
+  const destination = `/apps/${app.slug}/`;
   const content = element(destination ? "a" : "div", "");
   if (destination) {
     content.className = "app-card-link";
@@ -30,7 +30,7 @@ function card(app) {
   prompt.className = "prompt";
   content.append(element("h2", app.name), prompt, element("p", app.description), element("p", app.status));
   if (destination) {
-    const action = element("span", app.setupUrl ? "Visit app →" : "View project source →");
+    const action = element("span", "View details →");
     action.className = "app-card-action";
     content.append(action);
   }

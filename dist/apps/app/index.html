@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>App · Agent Apps</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
+  <script src="/apps/app/app.js" type="module"></script>
+</head>
+<body>
+  <header><a class="brand" href="/"><img src="/assets/agent-apps.png" alt="" width="30" height="30">Agent Apps</a><nav aria-label="Main"><a href="/about/">About</a><a href="/apps/" aria-current="page">App library</a><a href="/llms.txt">For agents</a></nav></header>
+  <main class="wrap app-detail">
+    <a class="app-back" href="/apps/">← Back to the app library</a>
+    <p id="app-status" role="status">Loading app…</p>
+    <article id="app" hidden>
+      <div class="app-hero">
+        <div>
+          <div class="app-title"><img id="app-icon" alt="" hidden><h1 id="app-name"></h1></div>
+          <p id="app-summary" class="app-summary"></p>
+          <ul id="app-meta" class="app-meta"></ul>
+          <div class="app-cta"><a id="app-visit" class="button" rel="noopener">Visit app →</a><a id="app-source" class="button secondary" rel="noopener" hidden>View source</a></div>
+        </div>
+        <img id="app-cover" class="app-hero-cover" hidden>
+      </div>
+      <section id="app-about" class="app-section" hidden><h2>About</h2><p id="app-details"></p></section>
+      <section id="app-screenshots" class="app-section" hidden><h2>Screenshots</h2><ul id="app-shots" class="app-shots"></ul></section>
+      <section id="app-mcp" class="app-section" hidden>
+        <h2>Connect your agent</h2>
+        <div class="app-connect"><p>Add this MCP server URL to your agent:</p><code id="app-mcp-url"></code><button type="button" id="app-copy" class="secondary" hidden>Copy MCP URL</button><p id="app-copy-status" role="status"></p></div>
+      </section>
+      <section id="app-more" class="app-section" hidden><h2>Links</h2><ul id="app-links" class="app-links"></ul></section>
+    </article>
+  </main>
+</body>
+</html>

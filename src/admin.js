@@ -1,6 +1,6 @@
 import { BrowserOAuthClient } from "@atproto/oauth-client-browser";
 import metadata from "../dist/oauth-client-metadata.json";
-import { adminDid, approvalCollection } from "./directory.js";
+import { adminDid, approvalCollection, resolveIdentity } from "./directory.js";
 import { publisherFetch } from "./publisher-fetch.js";
 
 const byId = (id) => document.getElementById(id);
@@ -38,48 +38,87 @@ async function setApproval(did, approved) {
   }
 }
 
+function listingRow(app) {
+  const row = element("li", "", "admin-listing");
+  if (app.imageUrl) {
+    const image = element("img");
+    image.src = app.imageUrl;
+    image.alt = "";
+    image.loading = "lazy";
+    row.append(image);
+  } else {
+    row.append(element("span", app.name.slice(0, 1).toUpperCase(), "admin-listing-placeholder"));
+  }
+  const text = element("div");
+  const links = element("p", "", "admin-links");
+  for (const [label, href] of [["Website", app.setupUrl], ["MCP endpoint", app.mcpUrl]]) {
+    const link = element("a", label);
+    link.href = href;
+    link.rel = "noopener";
+    links.append(link);
+  }
+  text.append(element("strong", app.name), element("p", app.description), links);
+  row.append(text);
+  return row;
+}
+
+function publisherCard({ did, handle, approved, apps }, canEdit) {
+  const item = element("li", "", "admin-publisher");
+  const head = element("div", "", "admin-publisher-head");
+  const who = element("div");
+  const name = element("a", handle ? "@" + handle : did);
+  name.href = "https://bsky.app/profile/" + did;
+  name.rel = "noopener";
+  who.append(element("h3"), element("p", did, "admin-did"));
+  who.firstChild.append(name);
+  head.append(who, element("span", approved ? "In the library" : "Hidden", approved ? "admin-badge approved" : "admin-badge"));
+  item.append(head);
+
+  const listings = element("ul", "", "admin-listings");
+  listings.setAttribute("aria-label", `Listings by ${handle ?? did}`);
+  listings.append(...(apps.length ? apps.map(listingRow) : [element("li", "No valid listings found.", "admin-help")]));
+  item.append(listings);
+
+  if (canEdit) {
+    const button = element("button", approved ? "Remove from library" : `Approve ${apps.length === 1 ? "listing" : "publisher"}`);
+    button.type = "button";
+    if (approved) button.className = "secondary";
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      queueStatus.textContent = approved ? "Removing…" : "Approving…";
+      try {
+        await setApproval(did, !approved);
+        await load(canEdit);
+        queueStatus.textContent = `${handle ? "@" + handle : did} ${approved ? "was removed from" : "was approved for"} the library. It can take up to five minutes to update.`;
+      } catch (error) {
+        queueStatus.textContent = error.message;
+        button.disabled = false;
+      }
+    });
+    item.append(button);
+  }
+  return item;
+}
+
 function render(publishers, canEdit) {
-  list.replaceChildren(...publishers.map(({ did, approved, apps }) => {
-    const item = element("li", "", "admin-publisher");
-    item.append(element("h3", did), element("p", approved ? "Approved — shown in the library" : "Not approved — hidden"));
-    const appsList = element("ul");
-    for (const app of apps) {
-      const entry = element("li");
-      const link = element("a", app.name);
-      link.href = app.setupUrl;
-      entry.append(link, document.createTextNode(` — ${app.description}`));
-      appsList.append(entry);
-    }
-    if (!apps.length) appsList.append(element("li", "No valid listings found."));
-    item.append(appsList);
-    if (canEdit) {
-      const button = element("button", approved ? "Remove approval" : "Approve");
-      button.type = "button";
-      if (approved) button.className = "secondary";
-      button.addEventListener("click", async () => {
-        button.disabled = true;
-        queueStatus.textContent = approved ? "Removing approval…" : "Approving…";
-        try {
-          await setApproval(did, !approved);
-          await load(canEdit);
-          queueStatus.textContent = (approved ? "Approval removed. " : "Approved. ") + "The library updates within five minutes.";
-        } catch (error) {
-          queueStatus.textContent = error.message;
-          button.disabled = false;
-        }
-      });
-      item.append(button);
-    }
-    return item;
-  }));
+  for (const [id, approved, empty] of [
+    ["pending", false, "Nothing waiting. New publishers appear here after they publish a listing."],
+    ["approved", true, "No approved publishers yet."],
+  ]) {
+    const group = publishers.filter((publisher) => publisher.approved === approved);
+    byId(id + "-count").textContent = String(group.length);
+    byId(id).replaceChildren(...(group.length
+      ? group.map((publisher) => publisherCard(publisher, canEdit))
+      : [element("li", empty, "admin-empty")]));
+  }
 }
 
 async function load(canEdit) {
   const response = await fetch("/api/publishers");
-  if (!response.ok) throw new Error("Publishers are unavailable.");
+  if (!response.ok) throw new Error("Publishers are unavailable. Try again shortly.");
   const { publishers } = await response.json();
   render(publishers, canEdit);
-  queueStatus.textContent = publishers.length ? `${publishers.length} publishers found.` : "No publishers found yet.";
+  queueStatus.textContent = canEdit ? "" : "Sign in with the admin account to approve or remove publishers.";
 }
 
 async function start() {
@@ -99,7 +138,10 @@ async function start() {
 
   login.hidden = canEdit;
   byId("admin-account").hidden = !session;
-  if (session) byId("admin-identity").textContent = "Signed in as " + session.did;
+  if (session) {
+    const handle = await resolveIdentity(session.did).then(({ handle }) => handle, () => undefined);
+    byId("admin-identity").textContent = `Signed in as ${handle ? "@" + handle : session.did}${canEdit ? " · admin" : ""}`;
+  }
   status.textContent = !session ? ""
     : session.did !== adminDid ? "This account is not the library admin. Sign out and sign in with the admin account."
     : canEdit ? "" : "Sign in again to grant approval access.";
@@ -125,4 +167,7 @@ async function start() {
   await load(canEdit);
 }
 
-start().catch((error) => { status.textContent = "Admin sign-in unavailable. " + error.message; });
+start().catch((error) => {
+  status.textContent = "";
+  queueStatus.textContent = error.message.startsWith("Publishers") ? error.message : "Admin sign-in unavailable. " + error.message;
+});

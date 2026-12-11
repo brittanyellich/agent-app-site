@@ -23,6 +23,14 @@ function blobImage(pds, did, images, purpose) {
   return { imageUrl: url.href, imageAlt: typeof image.alt === "string" ? image.alt.slice(0, 1000) : "" };
 }
 
+function blobUrl(pds, did, image) {
+  if (!["image/png", "image/jpeg", "image/webp", "image/gif"].includes(image?.mimeType) ||
+    typeof image.ref?.$link !== "string" || !/^b[a-z2-7]{20,100}$/.test(image.ref.$link)) return;
+  const url = new URL("/xrpc/com.atproto.sync.getBlob", pds);
+  url.search = new URLSearchParams({ did, cid: image.ref.$link });
+  return url.href;
+}
+
 export function readListingRecord({ uri, value }, pds, did) {
   if (typeof uri !== "string" || !uri.startsWith(`at://${did}/${collection}/`) || value?.$type !== collection) return;
   const name = typeof value.name === "string" && value.name.trim();
@@ -46,6 +54,12 @@ export function readListingRecord({ uri, value }, pds, did) {
     ...(httpsUrl(value.sourceUrl) && { sourceUrl: httpsUrl(value.sourceUrl) }),
     ...artwork,
     uri,
+    iconUrl: blobImage(pds, did, value.images, "icon")?.imageUrl ?? httpsUrl(value.iconUrl),
+    screenshots: (Array.isArray(value.images) ? value.images : [])
+      .filter((item) => item?.purpose === "screenshot")
+      .map((item) => ({ url: blobUrl(pds, did, item.image), alt: typeof item.alt === "string" ? item.alt.slice(0, 1000) : "" }))
+      .filter(({ url }) => url)
+      .slice(0, 20),
     ...(typeof value.storeUri === "string" &&
       value.storeUri.startsWith(`at://${did}/fyi.atstore.listing.detail/`) && { storeUri: value.storeUri }),
   };

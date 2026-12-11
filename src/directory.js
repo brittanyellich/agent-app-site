@@ -16,7 +16,7 @@ async function getJson(fetchJson, url) {
   return response.json();
 }
 
-export async function resolvePds(did, fetchJson = fetch) {
+export async function resolveIdentity(did, fetchJson = fetch) {
   if (!didPattern.test(did)) throw new Error("Unsupported DID");
   const url = did.startsWith("did:plc:")
     ? new URL("https://plc.directory/" + did)
@@ -27,11 +27,16 @@ export async function resolvePds(did, fetchJson = fetch) {
     (id === "#atproto_pds" || id === did + "#atproto_pds") && type === "AtprotoPersonalDataServer");
   const pds = new URL(service?.serviceEndpoint);
   if (pds.protocol !== "https:" || pds.username || pds.password) throw new Error("Unsupported PDS");
-  return pds.origin;
+  const handle = doc.alsoKnownAs?.find((aka) => typeof aka === "string" && aka.startsWith("at://"))?.slice(5);
+  return { pds: pds.origin, ...(handle && /^[a-zA-Z0-9.-]{1,253}$/.test(handle) && { handle }) };
+}
+
+export async function resolvePds(did, fetchJson = fetch) {
+  return (await resolveIdentity(did, fetchJson)).pds;
 }
 
 export async function listRecords(did, collection, fetchJson = fetch) {
-  const pds = await resolvePds(did, fetchJson);
+  const { pds, handle } = await resolveIdentity(did, fetchJson);
   const records = [];
   let cursor;
   for (let page = 0; page < maxPages; page++) {
@@ -42,7 +47,7 @@ export async function listRecords(did, collection, fetchJson = fetch) {
     cursor = result.cursor;
     if (!cursor) break;
   }
-  return { pds, records };
+  return { pds, handle, records };
 }
 
 export async function readApprovedDids(fetchJson = fetch) {
@@ -52,9 +57,44 @@ export async function readApprovedDids(fetchJson = fetch) {
     .filter((did) => typeof did === "string" && didPattern.test(did)))];
 }
 
+const text = (value, max) => typeof value === "string" && value.trim() ? value.trim().slice(0, max) : undefined;
+
+// Longer description, tags and extra links from the publisher's linked AT Store listing.
+async function readStoreDetails(app, pds, fetchJson) {
+  const rkey = app.storeUri?.split("/").pop();
+  if (!rkey) return app;
+  try {
+    const url = new URL("/xrpc/com.atproto.repo.getRecord", pds);
+    url.search = new URLSearchParams({ repo: app.storeUri.slice(5).split("/")[0], collection: "fyi.atstore.listing.detail", rkey });
+    const { uri, value } = await getJson(fetchJson, url);
+    if (uri !== app.storeUri) return app;
+    const links = (Array.isArray(value?.links) ? value.links : []).flatMap(({ url, label, type }) => {
+      try {
+        const href = new URL(url);
+        return href.protocol === "https:" && href.href !== app.mcpUrl
+          ? [{ url: href.href, label: text(label, 80) ?? text(type, 40) ?? href.host }] : [];
+      } catch {
+        return [];
+      }
+    }).slice(0, 10);
+    return {
+      ...app,
+      ...(text(value?.description, 4000) && { details: text(value.description, 4000) }),
+      tags: (Array.isArray(value?.appTags) ? value.appTags : []).map((tag) => text(tag, 40)).filter(Boolean).slice(0, 10),
+      links,
+    };
+  } catch {
+    return app;
+  }
+}
+
 export async function readPublisherApps(did, fetchJson = fetch) {
-  const { pds, records } = await listRecords(did, listingCollection, fetchJson);
-  return records.map((record) => readListingRecord(record, pds, did)).filter(Boolean);
+  const { pds, handle, records } = await listRecords(did, listingCollection, fetchJson);
+  const apps = records.map((record) => readListingRecord(record, pds, did)).filter(Boolean);
+  return Promise.all(apps.map(async (app) => ({
+    ...(await readStoreDetails(app, pds, fetchJson)),
+    publisher: { did, ...(handle && { handle }) },
+  })));
 }
 
 export async function discoverPublishers(fetchJson = fetch) {
@@ -98,11 +138,15 @@ export async function readPublisherQueue(fetchJson = fetch) {
   const [discovered, approved] = await Promise.all([discoverPublishers(fetchJson), readApprovedDids(fetchJson)]);
   const dids = [...new Set([...approved, ...discovered])];
   return settle(dids, async (did) => {
-    const apps = await readPublisherApps(did, fetchJson).catch(() => []);
+    const { pds, handle, records } = await listRecords(did, listingCollection, fetchJson)
+      .catch(() => ({ records: [] }));
+    const apps = records.map((record) => readListingRecord(record, pds, did)).filter(Boolean);
     return {
       did,
+      ...(handle && { handle }),
       approved: approved.includes(did),
-      apps: apps.map(({ name, description, setupUrl, mcpUrl, uri }) => ({ name, description, setupUrl, mcpUrl, uri })),
+      apps: apps.map(({ name, description, setupUrl, mcpUrl, uri, imageUrl, imageAlt }) =>
+        ({ name, description, setupUrl, mcpUrl, uri, imageUrl, imageAlt })),
     };
   });
 }
