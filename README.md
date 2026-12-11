@@ -42,6 +42,12 @@ Before enabling production deployment, verify Tabhoard's result in BookHive usin
 
 The library starts from curated entries. After reviewing a published listing, add a `listing` object with its exact record `uri` and HTTPS `pds` origin to the corresponding card in `showcase.json`. The website and MCP search then use that record’s current details. The card retains its curated prompt and readiness status, and falls back to its curated details if the record is unavailable. This mapping does not enroll new apps automatically.
 
+### Disposable publisher acceptance
+
+After `npm ci`, run `VLPDS_BIN=/absolute/path/to/vlpds npm run check:publisher-oauth`. Set `CHROME_BIN` if Chrome is installed outside the standard macOS location. Keep loopback port 18776 free. The script starts an in-memory PDS, a local editor server, and a fresh headless browser. It creates an unregistered account, seeds an AT Store record, and discards the PDS on exit.
+
+The test substitutes handle and DID discovery for that account and permits its HTTP loopback issuer in the test bundle. The official browser SDK and disposable PDS handle the actual OAuth flow. The test checks sign-in, consent, return to the editor, import of the existing listing, confirmation before writes, image upload, consistent titles and artwork across all three records, preservation of the AT Store URI, and sign-out. Hosted client metadata and production indexing require separate checks.
+
 ### Production publisher checklist
 
 1. Review the OAuth SDK’s transitive Zod 3 oversized-input advisory before enabling the editor. The browser publisher limits decoded responses from the OAuth client and authenticated account requests to 1 MiB before parsing, and it requests listing pages of 25 records. This reduces exposure while the SDK still depends on Zod 3. The dependency remains affected in npm audit.
