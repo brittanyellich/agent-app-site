@@ -1,3 +1,4 @@
 # The publisher editor is available in the standalone local prototype.
 /apps/manage/
+/apps/admin/
 /oauth-client-metadata.json

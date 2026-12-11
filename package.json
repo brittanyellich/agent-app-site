@@ -9,7 +9,7 @@
     "deploy": "wrangler deploy",
     "deploy:publisher": "node scripts/publisher-release.mjs deploy",
     "dev:publisher-release": "node scripts/publisher-release.mjs dev --ip 127.0.0.1",
-    "build": "esbuild src/publisher.js --bundle --minify --format=esm --target=es2022 --outfile=dist/apps/manage/publisher.js",
+    "build": "esbuild src/publisher.js --bundle --minify --format=esm --target=es2022 --outfile=dist/apps/manage/publisher.js && esbuild src/admin.js --bundle --minify --format=esm --target=es2022 --outfile=dist/apps/admin/admin.js",
     "check:mcp": "node scripts/check-mcp.mjs",
     "dev:publisher": "npm run build && node scripts/stage-publisher-preview.mjs && wrangler dev --config .wrangler/publisher-preview/wrangler.json --ip 127.0.0.1 --port 18768",
     "check:publisher-oauth": "node scripts/check-publisher-oauth.mjs"

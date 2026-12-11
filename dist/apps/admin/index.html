@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Library admin · Agent Apps</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
+  <script src="/apps/admin/admin.js" type="module"></script>
+</head>
+<body>
+  <header><a href="/" class="brand"><img src="/assets/agent-apps.png" alt="" width="30" height="30">Agent Apps</a><nav aria-label="Main"><a href="/about/">About</a><a href="/apps/">App library</a><a href="/apps/manage/">Manage an app</a></nav></header>
+  <main class="wrap editor">
+    <h1>Library admin</h1>
+    <p>Approve publishers whose Agent Apps listings should appear in the library and MCP search. Approvals are public records in the admin account. The library refreshes within five minutes.</p>
+    <section class="publisher-session" aria-label="Admin account">
+      <form id="admin-login" hidden><label>Admin handle <input name="handle" placeholder="you.example.com" autocomplete="username" required></label><button>Sign in</button></form>
+      <div id="admin-account" hidden><p id="admin-identity"></p><button type="button" id="admin-logout">Sign out</button></div>
+      <p id="admin-status" role="status">Loading admin sign-in…</p>
+    </section>
+    <section aria-labelledby="queue-title">
+      <h2 id="queue-title">Publishers</h2>
+      <p id="queue-status" role="status">Loading publishers…</p>
+      <ul id="publishers" class="admin-publishers"></ul>
+    </section>
+  </main>
+</body>
+</html>

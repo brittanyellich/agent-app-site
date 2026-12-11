@@ -5,3 +5,4 @@ __pycache__/
 .env*
 
 dist/apps/manage/publisher.js
+dist/apps/admin/admin.js

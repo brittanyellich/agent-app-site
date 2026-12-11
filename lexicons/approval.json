@@ -1,0 +1,29 @@
+{
+  "lexicon": 1,
+  "id": "at.agentapps.approval",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "An Agent Apps directory approval. Only approvals in the directory admin's repository are trusted. The record key is the approved publisher's DID.",
+      "key": "any",
+      "record": {
+        "type": "object",
+        "required": [
+          "subject",
+          "createdAt"
+        ],
+        "properties": {
+          "subject": {
+            "type": "string",
+            "format": "did",
+            "description": "Publisher whose at.agentapps.listing records appear in the library."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "datetime"
+          }
+        }
+      }
+    }
+  }
+}

@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import worker from "./worker.js";
 
+// Keep worker tests offline: record lookups fail and the curated library is served.
+globalThis.fetch = async () => new Response(null, { status: 503 });
+
 const origin = "https://agentapps.at";
 
 test("serves the curated library and searches by task", async () => {
