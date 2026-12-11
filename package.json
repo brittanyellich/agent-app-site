@@ -19,6 +19,7 @@
   "dependencies": {
     "@atproto/common-web": "0.5.22",
     "@atproto/oauth-client-browser": "0.5.22",
+    "@cloudflare/workers-oauth-provider": "1.4.2",
     "@modelcontextprotocol/server": "2.5.0",
     "zod": "4.6.7"
   }
