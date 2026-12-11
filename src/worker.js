@@ -1,15 +1,32 @@
 import { handleMcp } from "./mcp.js";
-import { findApp, searchApps } from "./search.js";
+import { findApp, readLibrary, searchApps } from "./search.js";
+import { appMarkdown, libraryMarkdown, llmsText, renderAppPage } from "./pages.js";
 import { readPublisherQueue } from "./directory.js";
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname === "/mcp" || url.pathname === "/mcp/") return handleMcp(request, url, env?.PUBLISHER_PREVIEW === "true");
+    if (url.pathname === "/mcp" || url.pathname === "/mcp/") {
+      return handleMcp(request, url, env?.PUBLISHER_PREVIEW === "true", env?.PUBLISHER_RELEASE === "true");
+    }
+    const markdown = { "Content-Type": "text/markdown; charset=utf-8" };
+    if (url.pathname === "/apps.md") return new Response(libraryMarkdown(await readLibrary()), { headers: markdown });
+    if (url.pathname === "/llms.txt") {
+      const source = await env.ASSETS.fetch(request);
+      if (!source.ok) return source;
+      return new Response(llmsText(await source.text(), await readLibrary()), { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+    }
+    const appMd = url.pathname.match(/^\/apps\/([a-z0-9-]{1,64})\.md$/);
+    if (appMd) {
+      const app = await findApp(appMd[1]);
+      return app ? new Response(appMarkdown(app), { headers: markdown }) : new Response("App not found\n", { status: 404 });
+    }
     const appPage = url.pathname.match(/^\/apps\/([a-z0-9-]{1,64})\/?$/);
     if (appPage && !["admin", "app", "manage"].includes(appPage[1])) {
       if (!url.pathname.endsWith("/")) return Response.redirect(`${url.origin}/apps/${appPage[1]}/${url.search}`, 308);
-      return env.ASSETS.fetch(new Request(new URL("/apps/app/", url), request));
+      const [page, app] = await Promise.all([env.ASSETS.fetch(new Request(new URL("/apps/app/", url), request)), findApp(appPage[1])]);
+      if (!app) return new Response(page.body, { status: 404, headers: page.headers });
+      return renderAppPage(page, app);
     }
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
 

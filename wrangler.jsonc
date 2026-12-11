@@ -7,7 +7,7 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "html_handling": "force-trailing-slash",
-    "run_worker_first": ["/api/*", "/mcp", "/mcp/", "/apps/*"]
+    "run_worker_first": ["/api/*", "/mcp", "/mcp/", "/apps/*", "/apps.md", "/llms.txt"]
   },
   "workers_dev": false,
   "preview_urls": false,

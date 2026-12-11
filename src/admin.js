@@ -89,7 +89,7 @@ function publisherCard({ did, handle, approved, apps }, canEdit) {
       try {
         await setApproval(did, !approved);
         await load(canEdit);
-        queueStatus.textContent = `${handle ? "@" + handle : did} ${approved ? "was removed from" : "was approved for"} the library. It can take up to five minutes to update.`;
+        queueStatus.textContent = `${handle ? "@" + handle : did} ${approved ? "was removed from" : "was approved for"} the library. It updates within a minute.`;
       } catch (error) {
         queueStatus.textContent = error.message;
         button.disabled = false;

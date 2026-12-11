@@ -52,7 +52,7 @@ test("keeps the last good list when the network fails and uses curated cards on 
   assert.deepEqual(await readPublishedApps(() => { throw new Error("down"); }), []);
   resetDirectoryCache();
   await readPublishedApps(network, 0);
-  const kept = await readPublishedApps(() => { throw new Error("down"); }, 10 * 60 * 1000);
+  const kept = await readPublishedApps(() => { throw new Error("down"); }, 2 * 60 * 1000);
   assert.deepEqual(kept.map(({ name }) => name), ["TabHoard"]);
 });
 

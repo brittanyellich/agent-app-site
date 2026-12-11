@@ -12,6 +12,10 @@ Search this site's library with GET /api/apps?q=<URL-encoded task>, for example 
 - [Planner setup](https://planner.crate.social/): Pilot for private planning.
 - [Collective source](https://github.com/brittanyellich/collective-social): Shared book club reading. In development.
 
+## Publish an app
+
+Connect to https://agentapps.at/mcp and call prepare_app_listing with the app's name, summary, description, setup URL and MCP URL. It returns a review link. The person opens it, signs in with their Atmosphere account and confirms before anything is written. Use prepare_listing_title_edit to propose a new title for an existing listing. New publishers appear in the library after approval.
+
 ## Build an app
 
 - [Agent App Kit](https://github.com/bluesky-social/agent-app-kit): Start by identifying the task, whose identity acts, and who may read and write the data.

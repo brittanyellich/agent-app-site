@@ -86,8 +86,9 @@ function makeServer(publisherOrigin) {
 }
 
 const handler = createMcpHandler(() => makeServer());
+const releaseHandler = createMcpHandler(() => makeServer("https://agentapps.at"));
 
-export function handleMcp(request, url, publisherPreview = false) {
+export function handleMcp(request, url, publisherPreview = false, publisherRelease = false) {
   const origin = request.headers.get("Origin");
   if (origin && origin !== url.origin) {
     return new Response("Origin not allowed", { status: 403 });
@@ -95,5 +96,6 @@ export function handleMcp(request, url, publisherPreview = false) {
   if (publisherPreview && url.hostname === "127.0.0.1" && url.protocol === "http:") {
     return createMcpHandler(() => makeServer(url.origin)).fetch(request);
   }
+  if (publisherRelease && url.origin === "https://agentapps.at") return releaseHandler.fetch(request);
   return handler.fetch(request);
 }
