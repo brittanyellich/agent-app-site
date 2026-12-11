@@ -60,3 +60,21 @@ form.addEventListener("submit", (event) => {
   search();
 });
 search();
+
+const copyButton = document.querySelector("#copy-mcp");
+const mcpUrl = document.querySelector("#library-mcp-url");
+const copyStatus = document.querySelector("#copy-mcp-status");
+
+if (copyButton && navigator.clipboard?.writeText) {
+  copyButton.hidden = false;
+  copyButton.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(mcpUrl.value);
+      copyStatus.textContent = "MCP URL copied.";
+    } catch {
+      mcpUrl.focus();
+      mcpUrl.select();
+      copyStatus.textContent = "Copy the selected URL.";
+    }
+  });
+}

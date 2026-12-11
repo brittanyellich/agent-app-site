@@ -45,3 +45,5 @@ The public library still uses curated entries. Live indexing of the publisher-ow
 ## Search MCP
 
 The public Worker exposes stateless Streamable HTTP at `/mcp`. Connect a compatible MCP client to `https://agentapps.at/mcp` after release. The only tool, `search_apps`, uses the same curated catalog as the website and `/api/apps`. Search by name or task, or omit the query to browse. Set `connectableOnly: true` to return only entries with a known MCP endpoint. Responses include readiness, the Agent Apps library link, and setup, source, and MCP URLs when available.
+
+The App Library exposes a copyable MCP URL under **Connect your agent** and a first search to try. To rehearse a fresh connection, start Wrangler on port 18767 and run `npm run check:mcp`. For a deployed preview, use `npm run check:mcp -- https://your-preview.example/mcp`. The script uses the official remote client and checks both a real result and an empty result.

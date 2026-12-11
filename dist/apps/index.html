@@ -2,4 +2,11 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>App library · Agent Apps</title><link rel="stylesheet" href="/style.css"><link rel="alternate" type="text/markdown" href="/apps.md"><link rel="describedby" href="/llms.txt"><script src="/library.js" defer></script><link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
 </head><body>
 <header><a class="brand" href="/"><img src="/assets/agent-apps.png" alt="" width="30" height="30">Agent Apps</a><nav aria-label="Main"><a href="/about/">About</a><a href="/apps/" aria-current="page">App library</a><a href="/llms.txt">For agents</a></nav></header>
-<main class="wrap library"><h1>App library</h1><p>Find an app by what you want to do.</p><label for="query">Search apps</label><form class="search"><input type="search" id="query" name="q" placeholder="Save books or plan my week"><button>Search</button></form><p id="status" class="status" role="status"></p><div id="results" class="grid"></div><noscript><p><a href="/apps.md">Browse the library as Markdown</a></p></noscript></main><footer class="wrap"><a href="/apps.md">Read as Markdown</a><a href="https://github.com/bluesky-social/agent-app-kit">Build an app</a></footer></body></html>
+<main class="wrap library"><h1>App library</h1><p>Find an app by what you want to do.</p>
+<details class="library-connect">
+  <summary>Connect your agent</summary>
+  <p>Add this URL as a remote MCP server in your agent. Then ask it to “find an app that saves books.”</p>
+  <label for="library-mcp-url">MCP server URL</label>
+  <div class="copy-mcp"><input id="library-mcp-url" type="url" value="https://agentapps.at/mcp" readonly><button id="copy-mcp" type="button" hidden>Copy URL</button></div>
+  <p id="copy-mcp-status" class="status" role="status"></p>
+</details><label for="query">Search apps</label><form class="search"><input type="search" id="query" name="q" placeholder="Save books or plan my week"><button>Search</button></form><p id="status" class="status" role="status"></p><div id="results" class="grid"></div><noscript><p><a href="/apps.md">Browse the library as Markdown</a></p></noscript></main><footer class="wrap"><a href="/apps.md">Read as Markdown</a><a href="https://github.com/bluesky-social/agent-app-kit">Build an app</a></footer></body></html>
