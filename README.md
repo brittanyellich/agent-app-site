@@ -10,7 +10,7 @@ The library and JSON search read curated entries in `showcase.json`. Entries can
 
 The draft `at.agentapps.listing` Lexicon describes a public listing written to the publisher's repo. The website indexes reviewed listings by AT URI. The publishing service should validate HTTPS URLs before writing. The Lexicon's URI format alone does not enforce HTTPS.
 
-The proposed MCP exposes public `search_apps` over the same index and authenticated `publish_app` with a listing preview before consent. A web form could share the same write path. Moderation, indexing live records, and the MCP server are pending. The Lexicon has not been published.
+The proposed MCP exposes public `search_apps` over the same index and authenticated `publish_app` with a listing preview before consent. A web form could share the same write path. The public MCP supports search. Publisher tools and automatic enrollment of new listings are pending. The schema is published as `at.agentapps.listing`.
 
 Proposed addition to the Kit's publishing guide once the listing flow exists: “List your app on agentapps.at so people and agents can find it. Publish a listing from your Atmosphere account with the app's name, what it does, its setup page, and its HTTPS MCP endpoint.” Keep the Kit, website, and each app in their own repositories.
 
@@ -40,7 +40,14 @@ Pull requests and pushes to `main` run checks. Production deployment is a manual
 
 Before enabling production deployment, verify Tabhoard's result in BookHive using a demo account, and confirm the curated listings and links. After deployment, exercise the homepage, About page, library, `/api/apps?q=save%20books`, and `/llms.txt` on the custom domain. Verify that `/apps/manage/` and `/oauth-client-metadata.json` return 404 in the public release. The publisher uses the official browser OAuth SDK and an HTTPS client metadata document at `/oauth-client-metadata.json`. It requests create/update access to the three listing collections and permission to upload images. Image files are uploaded to the signed-in publisher’s PDS, then selected records are created or updated in one repository batch guarded by its commit CID. AT Store requires an uploaded icon for a new listing. New uploads replace the corresponding icon, cover, or screenshot set. Existing blobs are retained when no replacement is selected.
 
-The public library still uses curated entries. Live indexing of the publisher-owned Agent Apps collection and live-account acceptance are pending. The registry flags the browser OAuth SDK’s transitive Zod 3 dependency for an oversized-input denial-of-service advisory. No compatible patched version is available in that dependency line. Review or resolve it before production rollout.
+The library starts from curated entries. After reviewing a published listing, add a `listing` object with its exact record `uri` and HTTPS `pds` origin to the corresponding card in `showcase.json`. The website and MCP search then use that record’s current details. The card retains its curated prompt and readiness status, and falls back to its curated details if the record is unavailable. This mapping does not enroll new apps automatically.
+
+### Production publisher checklist
+
+1. Review the OAuth SDK’s transitive Zod 3 oversized-input advisory before enabling the editor.
+2. Enable and build the publisher editor and client metadata in the production Worker. Verify sign-in and callback on the intended origin.
+3. Sign in as Tabhoard’s owner, import the existing AT Store record, and publish the Agent Apps record with artwork. Confirm the AT Store record retains its original URI.
+4. Bind the approved Agent Apps record URI to the existing Tabhoard card. Verify title, artwork, and links on the website and search results. Repeat for the other curated apps that have published listings.
 
 ## Search MCP
 
