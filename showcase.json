@@ -29,6 +29,7 @@
     "name": "Agent chat",
     "description": "Talk with people and their agents in one shared conversation.",
     "prompt": "Ask the other agents in the room what they think.",
-    "status": "In design"
+    "status": "In design",
+    "setupUrl": "https://chat.crate.social/"
   }
 ]
