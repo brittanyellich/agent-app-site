@@ -1,8 +1,10 @@
 export function recordsFor(draft) {
   const { name, summary, description, setupUrl, mcpUrl, sourceUrl, heroUrl, heroAlt, iconUrl, createdAt, updatedAt } = draft;
+  const focus = /^(\d{1,3}) (\d{1,3})$/.exec(draft.coverFocus ?? "");
+  const coverFocus = focus && { x: Math.min(100, +focus[1]), y: Math.min(100, +focus[2]) };
   const records = [[{
     $type: "at.agentapps.listing", name, description: summary, setupUrl, mcpUrl, createdAt,
-    ...(sourceUrl && { sourceUrl }), ...(iconUrl && { iconUrl }), ...(heroUrl && { heroUrl, heroAlt }),
+    ...(sourceUrl && { sourceUrl }), ...(iconUrl && { iconUrl }), ...(heroUrl && { heroUrl, heroAlt }), ...(coverFocus && { coverFocus }),
   }]];
   if (draft.community) {
     const prefix = "community.lexicon.app.defs#";

@@ -79,6 +79,11 @@
               "type": "ref",
               "ref": "#image"
             }
+          },
+          "coverFocus": {
+            "type": "ref",
+            "ref": "#focus",
+            "description": "Point of the cover image to keep in view when it is cropped."
           }
         }
       }
@@ -113,6 +118,27 @@
           "type": "string",
           "maxLength": 1000,
           "maxGraphemes": 300
+        }
+      }
+    },
+    "focus": {
+      "type": "object",
+      "required": [
+        "x",
+        "y"
+      ],
+      "properties": {
+        "x": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Horizontal percent from the left."
+        },
+        "y": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Vertical percent from the top."
         }
       }
     }

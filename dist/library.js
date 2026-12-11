@@ -23,6 +23,7 @@ function card(app) {
     image.className = "app-cover";
     image.src = app.imageUrl;
     image.alt = app.imageAlt ?? "";
+    if (app.imagePosition) image.style.objectPosition = app.imagePosition;
     image.loading = "lazy";
     content.append(image);
   }

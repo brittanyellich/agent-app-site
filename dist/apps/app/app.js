@@ -20,11 +20,20 @@ function render(app) {
   if (app.imageUrl) {
     byId("app-cover").src = app.imageUrl;
     byId("app-cover").alt = app.imageAlt ?? "";
+    if (app.imagePosition) byId("app-cover").style.objectPosition = app.imagePosition;
   }
   show("app-cover", Boolean(app.imageUrl));
 
-  const meta = [app.status, app.publisher?.handle && "by @" + app.publisher.handle, ...(app.tags ?? [])].filter(Boolean);
-  byId("app-meta").replaceChildren(...meta.map((item) => element("li", item)));
+  const meta = [app.status, ...(app.tags ?? [])].filter(Boolean).map((item) => element("li", item));
+  if (app.publisher?.handle) {
+    const item = element("li");
+    const link = element("a", "by @" + app.publisher.handle);
+    link.href = "https://bsky.app/profile/" + encodeURIComponent(app.publisher.handle);
+    link.rel = "noopener";
+    item.append(link);
+    meta.splice(1, 0, item);
+  }
+  byId("app-meta").replaceChildren(...meta);
 
   const visit = byId("app-visit");
   if (app.setupUrl) visit.href = app.setupUrl;

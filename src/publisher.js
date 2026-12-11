@@ -3,7 +3,8 @@ import { readReviewEdit, resolveOwnedEdit } from "../dist/apps/manage/handoff.js
 import metadata from "../dist/oauth-client-metadata.json";
 import { publisherFetch } from "./publisher-fetch.js";
 import { appProfileUriFor, collections, findTargets, listing, prepareWrites, profile, store } from "./listing-writes.js";
-import { resolvePds } from "./directory.js";
+import { resolveIdentity, resolvePds } from "./directory.js";
+import { readListingRecord } from "./catalog.js";
 
 const byId = (id) => document.getElementById(id);
 const login = byId("publisher-login");
@@ -93,7 +94,13 @@ async function loadListing() {
     ...value, summary: value.description, description: storeRecord?.value.description,
     community: Boolean(value.profileUri), appAccount: value.profileUri?.split("/")[2], store: Boolean(storeRecord),
     slug: storeRecord?.value.slug, category: storeRecord?.value.categorySlug?.[0],
+    coverFocus: value.coverFocus ? `${value.coverFocus.x} ${value.coverFocus.y}` : "",
   });
+  resolvePds(session.did).then((pds) => {
+    const cover = readListingRecord(record, pds, session.did)?.imageUrl;
+    if (cover) editor.dataset.coverUrl = cover;
+    editor.dispatchEvent(new Event("cover-source"));
+  }).catch(() => {});
   publishStatus.textContent = value.images?.length
     ? `${value.images.length} existing images will be kept unless replaced.`
     : "Existing listing loaded.";
@@ -371,6 +378,21 @@ async function start() {
     localStorage.removeItem(appProfileKey);
     showAppProfileStep();
   });
+  if (session) {
+    const granted = ((await session.getTokenInfo().catch(() => ({}))).scope ?? "").split(" ");
+    const needed = metadata.scope.split(" ").filter((scope) => !scope.startsWith("repo:at.agentapps.approval"));
+    if (!needed.every((scope) => granted.includes(scope))) {
+      const { handle } = await resolveIdentity(session.did).catch(() => ({}));
+      await session.signOut().catch(() => {});
+      session = undefined;
+      if (handle) login.elements.handle.value = handle;
+      showAppProfileStep();
+      login.hidden = false;
+      account.hidden = true;
+      status.textContent = "You’re signed in from the approvals page, which can’t publish listings. Sign in again here to allow publishing.";
+      return bindLogin(client);
+    }
+  }
   showAppProfileStep();
   login.hidden = Boolean(session);
   account.hidden = !session;
@@ -380,6 +402,10 @@ async function start() {
     byId("publish-app").hidden = false;
     byId("published-picker").hidden = false;
   }
+  bindLogin(client);
+}
+
+async function bindLogin(client) {
   login.addEventListener("submit", async (event) => {
     event.preventDefault();
     status.textContent = "Opening Atmosphere sign-in…";
