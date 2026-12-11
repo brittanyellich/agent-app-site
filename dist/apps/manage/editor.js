@@ -1,4 +1,4 @@
-import { readReviewDraft } from "./handoff.js";
+import { readReviewDraft, readReviewEdit } from "./handoff.js";
 import { recordsFor } from "./records.js";
 
 const form = document.getElementById("app-editor");
@@ -161,18 +161,29 @@ const draftReview = document.getElementById("agent-draft-review");
 const proposalStatus = document.getElementById("agent-draft-summary");
 const useProposal = document.getElementById("use-agent-draft");
 let proposal;
+let editProposal;
 
 function dismissProposal() {
   proposal = undefined;
+  editProposal = undefined;
   draftReview.hidden = true;
-  if (location.hash.startsWith("#draft=")) history.replaceState(history.state, "", location.pathname + location.search);
+  if (/^#(?:draft|edit)=/.test(location.hash)) history.replaceState(history.state, "", location.pathname + location.search);
 }
 
 function showProposal() {
   proposal = undefined;
-  draftReview.hidden = !location.hash.startsWith("#draft=");
+  editProposal = undefined;
+  draftReview.hidden = !/^#(?:draft|edit)=/.test(location.hash);
   if (draftReview.hidden) return;
   try {
+    editProposal = location.hash.startsWith("#edit=") ? readReviewEdit(location.hash) : null;
+    if (editProposal) {
+      proposalStatus.textContent = `Proposed title: ${editProposal.title}. Target: ${editProposal.uri}`;
+      useProposal.hidden = false;
+      useProposal.textContent = "Review title change";
+      return;
+    }
+    useProposal.textContent = "Use proposed details";
     proposal = readReviewDraft(location.hash);
     const destinations = ["Agent Apps", ...(proposal.community ? ["Lexicon Community"] : []), ...(proposal.store ? ["AT Store"] : [])];
     proposalStatus.textContent = `${proposal.name} · ${proposal.setupUrl} · ${destinations.join(", ")}`;
@@ -184,6 +195,10 @@ function showProposal() {
 }
 
 useProposal.addEventListener("click", () => {
+  if (editProposal) {
+    form.dispatchEvent(new CustomEvent("review-listing-edit", { detail: { edit: editProposal, accept: dismissProposal } }));
+    return;
+  }
   if (!proposal) return;
   picker.value = "";
   picker.dispatchEvent(new Event("change"));

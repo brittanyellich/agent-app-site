@@ -51,3 +51,5 @@ The App Library exposes a copyable MCP URL under **Connect your agent** and a fi
 ### Local publisher handoff
 
 Run `npm run dev:publisher` and connect an MCP client to `http://127.0.0.1:18768/mcp`. The local-only `prepare_app_listing` tool returns a browser review link with the proposed public metadata in the URL fragment. Opening the link does not create a draft or publish. Choose **Use proposed details**, review or edit the form, and save a draft before signing in if you want to keep those details across the OAuth redirect. The public Worker keeps exposing only `search_apps`.
+
+For an existing listing, the local-only `prepare_listing_title_edit` tool accepts the full Agent Apps or AT Store record URI and the proposed title. The browser keeps the proposal through sign-in and loads the exact record only if it belongs to the signed-in publisher. The publisher still reviews and confirms the write. This flow is a browser handoff and has no long-lived agent grant.

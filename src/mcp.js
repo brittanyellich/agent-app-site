@@ -1,7 +1,7 @@
 import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { searchApps } from "./search.js";
-import { reviewUrl } from "../dist/apps/manage/handoff.js";
+import { editReviewUrl, reviewUrl } from "../dist/apps/manage/handoff.js";
 
 const appResult = z.object({
   name: z.string(),
@@ -61,6 +61,25 @@ function makeServer(publisherOrigin) {
         structuredContent: data,
         content: [{ type: "text", text: `Review this proposed listing in your browser: ${data.reviewUrl}` }],
       };
+    });
+    server.registerTool("prepare_listing_title_edit", {
+      description: "Propose a title change for an existing Agent Apps or AT Store record. Returns a browser review link. The record is only changed if its publisher signs in and confirms the edit.",
+      annotations: { readOnlyHint: true, openWorldHint: false },
+      inputSchema: z.object({
+        uri: z.string().max(512).describe("Full at:// record URI, including its publisher DID, collection, and record key."),
+        title: z.string().trim().min(1).max(80),
+      }).strict(),
+      outputSchema: z.object({ reviewUrl: z.url() }),
+    }, async (input) => {
+      try {
+        const data = { reviewUrl: editReviewUrl(publisherOrigin, input) };
+        return {
+          structuredContent: data,
+          content: [{ type: "text", text: `Review the proposed title change in your browser: ${data.reviewUrl}` }],
+        };
+      } catch (error) {
+        return { isError: true, content: [{ type: "text", text: error.message }] };
+      }
     });
   }
   return server;
