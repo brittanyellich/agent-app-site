@@ -13,7 +13,23 @@ export async function readLibrary(fetchJson = fetch) {
     const card = curated.find((item) => site(item.setupUrl) === site(app.setupUrl));
     return card?.prompt ? { prompt: card.prompt, ...app } : app;
   });
-  return [...merged, ...curated.filter((card) => !publishedSites.has(site(card.setupUrl)))];
+  return withSlugs([...merged, ...curated.filter((card) => !publishedSites.has(site(card.setupUrl)))]);
+}
+
+const reservedSlugs = new Set(["admin", "app", "manage"]);
+function withSlugs(apps) {
+  const used = new Set(reservedSlugs);
+  return apps.map((app) => {
+    const base = app.name.normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "app";
+    let slug = base;
+    for (let n = 2; used.has(slug); n++) slug = `${base}-${n}`;
+    used.add(slug);
+    return { ...app, slug };
+  });
+}
+
+export async function findApp(slug, fetchJson = fetch) {
+  return (await readLibrary(fetchJson)).find((app) => app.slug === slug);
 }
 
 export async function searchApps(query, fetchJson = fetch) {

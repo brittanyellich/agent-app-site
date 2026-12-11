@@ -14,7 +14,7 @@ await writeFile(directory + "/wrangler.json", JSON.stringify({
   name: "agent-app-site-publisher-preview",
   main: fixture ? "../../src/connector-worker.js" : "../../src/worker.js",
   compatibility_date: "2026-12-10",
-  assets: { directory: "./assets", binding: "ASSETS", run_worker_first: ["/api/*", "/mcp", "/mcp/", "/connector/*", "/.well-known/oauth-*"] },
+  assets: { directory: "./assets", binding: "ASSETS", run_worker_first: ["/api/*", "/mcp", "/mcp/", "/apps/*", "/connector/*", "/.well-known/oauth-*"] },
   vars: { PUBLISHER_PREVIEW: "true", ...(fixture && { PUBLISHER_CONNECTOR_FIXTURE: fixture }) },
   ...(fixture && { kv_namespaces: [{ binding: "OAUTH_KV", id: "agent-apps-local-connector" }] }),
   workers_dev: false,

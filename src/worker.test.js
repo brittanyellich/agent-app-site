@@ -35,3 +35,16 @@ test("serves site routes through the static assets binding", async () => {
     assert.equal(await response.text(), route);
   }
 });
+
+test("serves app detail pages and the app API by slug", async () => {
+  const env = { ASSETS: { fetch: (request) => new Response(new URL(request.url).pathname) } };
+  assert.equal(await (await worker.fetch(new Request(origin + "/apps/tabhoard/"), env)).text(), "/apps/app/");
+  const redirect = await worker.fetch(new Request(origin + "/apps/tabhoard"), env);
+  assert.equal(redirect.status, 308);
+  assert.equal(redirect.headers.get("Location"), origin + "/apps/tabhoard/");
+  assert.equal(await (await worker.fetch(new Request(origin + "/apps/manage/"), env)).text(), "/apps/manage/");
+  assert.equal(await (await worker.fetch(new Request(origin + "/apps/"), env)).text(), "/apps/");
+  const { app } = await (await worker.fetch(new Request(origin + "/api/apps/agent-chat"))).json();
+  assert.equal(app.name, "Agent chat");
+  assert.equal((await worker.fetch(new Request(origin + "/api/apps/nope"))).status, 404);
+});

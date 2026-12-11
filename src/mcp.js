@@ -26,9 +26,9 @@ function makeServer(publisherOrigin) {
   }, async ({ query = "", connectableOnly = false }) => {
     const apps = (await searchApps(query))
       .filter((app) => !connectableOnly || app.mcpUrl)
-      .map(({ name, description, status, setupUrl, mcpUrl, sourceUrl }) => ({
+      .map(({ name, description, status, setupUrl, mcpUrl, sourceUrl, slug }) => ({
         name, description, status, setupUrl, mcpUrl, sourceUrl,
-        libraryUrl: "https://agentapps.at/apps/?" + new URLSearchParams({ q: name }),
+        libraryUrl: `https://agentapps.at/apps/${slug}/`,
       }));
     const structuredContent = { apps };
     return {

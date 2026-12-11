@@ -1,13 +1,23 @@
 import { handleMcp } from "./mcp.js";
-import { searchApps } from "./search.js";
+import { findApp, searchApps } from "./search.js";
 import { readPublisherQueue } from "./directory.js";
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/mcp" || url.pathname === "/mcp/") return handleMcp(request, url, env?.PUBLISHER_PREVIEW === "true");
+    const appPage = url.pathname.match(/^\/apps\/([a-z0-9-]{1,64})\/?$/);
+    if (appPage && !["admin", "app", "manage"].includes(appPage[1])) {
+      if (!url.pathname.endsWith("/")) return Response.redirect(`${url.origin}/apps/${appPage[1]}/${url.search}`, 308);
+      return env.ASSETS.fetch(new Request(new URL("/apps/app/", url), request));
+    }
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
 
+    const appApi = url.pathname.match(/^\/api\/apps\/([a-z0-9-]{1,64})$/);
+    if (appApi && request.method === "GET") {
+      const app = await findApp(appApi[1]);
+      return app ? Response.json({ app }) : Response.json({ error: "App not found" }, { status: 404 });
+    }
     if (url.pathname !== "/api/apps" && url.pathname !== "/api/publishers") {
       return Response.json({ error: "Unknown API route" }, { status: 404 });
     }

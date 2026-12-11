@@ -4,25 +4,34 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Library admin · Agent Apps</title>
+  <title>Library approvals · Agent Apps</title>
   <link rel="stylesheet" href="/style.css">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
   <script src="/apps/admin/admin.js" type="module"></script>
 </head>
 <body>
   <header><a href="/" class="brand"><img src="/assets/agent-apps.png" alt="" width="30" height="30">Agent Apps</a><nav aria-label="Main"><a href="/about/">About</a><a href="/apps/">App library</a><a href="/apps/manage/">Manage an app</a></nav></header>
-  <main class="wrap editor">
-    <h1>Library admin</h1>
-    <p>Approve publishers whose Agent Apps listings should appear in the library and MCP search. Approvals are public records in the admin account. The library refreshes within five minutes.</p>
-    <section class="publisher-session" aria-label="Admin account">
-      <form id="admin-login" hidden><label>Admin handle <input name="handle" placeholder="you.example.com" autocomplete="username" required></label><button>Sign in</button></form>
-      <div id="admin-account" hidden><p id="admin-identity"></p><button type="button" id="admin-logout">Sign out</button></div>
+  <main class="wrap admin">
+    <div class="admin-intro">
+      <p class="admin-eyebrow">Admin</p>
+      <h1>Library approvals</h1>
+      <p>Anyone can publish an Agent Apps listing to their own account. A listing appears in the <a href="/apps/">app library</a> and agent search only after you approve its publisher here.</p>
+    </div>
+    <section class="admin-session" aria-label="Admin account">
+      <form id="admin-login" hidden><label>Sign in with the admin account <input name="handle" placeholder="you.example.com" autocomplete="username" required></label><button>Sign in</button></form>
+      <div id="admin-account" hidden><p id="admin-identity"></p><button type="button" id="admin-logout" class="secondary small">Sign out</button></div>
       <p id="admin-status" role="status">Loading admin sign-in…</p>
     </section>
-    <section aria-labelledby="queue-title">
-      <h2 id="queue-title">Publishers</h2>
-      <p id="queue-status" role="status">Loading publishers…</p>
-      <ul id="publishers" class="admin-publishers"></ul>
+    <p id="queue-status" class="admin-notice" role="status">Loading publishers…</p>
+    <section aria-labelledby="pending-title" class="admin-group">
+      <h2 id="pending-title">Waiting for approval <span id="pending-count" class="admin-count"></span></h2>
+      <p class="admin-help">Hidden from the library until approved.</p>
+      <ul id="pending" class="admin-publishers"></ul>
+    </section>
+    <section aria-labelledby="approved-title" class="admin-group">
+      <h2 id="approved-title">In the library <span id="approved-count" class="admin-count"></span></h2>
+      <p class="admin-help">Every listing these publishers create is shown. Changes take up to five minutes to appear.</p>
+      <ul id="approved" class="admin-publishers"></ul>
     </section>
   </main>
 </body>

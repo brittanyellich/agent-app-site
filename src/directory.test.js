@@ -26,7 +26,7 @@ const repos = {
 function network(url) {
   if (url.origin === "https://plc.directory") {
     const did = url.pathname.slice(1);
-    return Response.json({ id: did, service: [{ id: "#atproto_pds", type: "AtprotoPersonalDataServer", serviceEndpoint: pdsFor[did] }] });
+    return Response.json({ id: did, alsoKnownAs: did === approved ? ["at://tabhoard.example"] : [], service: [{ id: "#atproto_pds", type: "AtprotoPersonalDataServer", serviceEndpoint: pdsFor[did] }] });
   }
   if (url.pathname === "/xrpc/com.atproto.sync.listReposByCollection") {
     return Response.json({ repos: [{ did: approved }, { did: pending }] });
@@ -44,6 +44,8 @@ test("library shows only approved publishers' valid listings, ahead of curated c
   assert.equal(library[0].uri, `at://${approved}/at.agentapps.listing/1`);
   assert.equal(library[0].status, "Available");
   assert.match(library[0].prompt, /Hitchhiker/);
+  assert.deepEqual(library.map(({ slug }) => slug), ["tabhoard", "planner", "collective", "agent-chat"]);
+  assert.deepEqual(library[0].publisher, { did: approved, handle: "tabhoard.example" });
 });
 
 test("keeps the last good list when the network fails and uses curated cards on first failure", async () => {
@@ -60,4 +62,6 @@ test("admin queue lists discovered publishers with approval state", async () => 
     [approved, true, ["TabHoard"]],
     [pending, false, ["Spam"]],
   ]);
+  assert.equal(queue[0].handle, "tabhoard.example");
+  assert.equal(queue[1].handle, undefined);
 });
