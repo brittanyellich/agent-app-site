@@ -23,6 +23,34 @@ function blobImage(pds, did, images, purpose) {
   return { imageUrl: url.href, imageAlt: typeof image.alt === "string" ? image.alt.slice(0, 1000) : "" };
 }
 
+export function readListingRecord({ uri, value }, pds, did) {
+  if (typeof uri !== "string" || !uri.startsWith(`at://${did}/${collection}/`) || value?.$type !== collection) return;
+  const name = typeof value.name === "string" && value.name.trim();
+  const description = typeof value.description === "string" && value.description.trim();
+  const setupUrl = httpsUrl(value.setupUrl);
+  const mcpUrl = httpsUrl(value.mcpUrl);
+  if (!name || name.length > 320 || !description || description.length > 2000 || !setupUrl || !mcpUrl) return;
+  const heroUrl = httpsUrl(value.heroUrl);
+  const artwork = blobImage(pds, did, value.images, "cover")
+    ?? (heroUrl && {
+      imageUrl: heroUrl,
+      imageAlt: typeof value.heroAlt === "string" ? value.heroAlt.slice(0, 1000) : "",
+    })
+    ?? blobImage(pds, did, value.images, "icon");
+  return {
+    name,
+    description,
+    status: "Available",
+    setupUrl,
+    mcpUrl,
+    ...(httpsUrl(value.sourceUrl) && { sourceUrl: httpsUrl(value.sourceUrl) }),
+    ...artwork,
+    uri,
+    ...(typeof value.storeUri === "string" &&
+      value.storeUri.startsWith(`at://${did}/fyi.atstore.listing.detail/`) && { storeUri: value.storeUri }),
+  };
+}
+
 async function readApp({ listing, ...card }, fetchRecord) {
   const match = typeof listing?.uri === "string" && listing.uri.match(listingUriPattern);
   const pds = httpsUrl(listing?.pds);
@@ -32,34 +60,14 @@ async function readApp({ listing, ...card }, fetchRecord) {
   url.search = new URLSearchParams({ repo: did, collection, rkey });
 
   try {
-    const response = await fetchRecord(url, { redirect: "error", signal: AbortSignal.timeout(2500) });
+    const response = await fetchRecord(url, { redirect: "manual", signal: AbortSignal.timeout(2500) });
     if (!response.ok) return card;
-    const { uri, value } = await response.json();
-    if (uri !== listing.uri || value?.$type !== collection) return card;
-    const name = typeof value.name === "string" && value.name.trim();
-    const description = typeof value.description === "string" && value.description.trim();
-    const setupUrl = httpsUrl(value.setupUrl);
-    const mcpUrl = httpsUrl(value.mcpUrl);
-    if (!name || name.length > 320 || !description || description.length > 2000 || !setupUrl || !mcpUrl) return card;
-    const heroUrl = httpsUrl(value.heroUrl);
-    const artwork = blobImage(pds, did, value.images, "cover")
-      ?? (heroUrl && {
-        imageUrl: heroUrl,
-        imageAlt: typeof value.heroAlt === "string" ? value.heroAlt.slice(0, 1000) : "",
-      })
-      ?? blobImage(pds, did, value.images, "icon");
-
-    return {
-      ...card,
-      name,
-      description,
-      setupUrl,
-      mcpUrl,
-      sourceUrl: httpsUrl(value.sourceUrl) ?? card.sourceUrl,
-      ...artwork,
-      storeUri: typeof value.storeUri === "string" &&
-        value.storeUri.startsWith(`at://${did}/fyi.atstore.listing.detail/`) ? value.storeUri : undefined,
-    };
+    const record = await response.json();
+    if (record.uri !== listing.uri) return card;
+    const app = readListingRecord(record, new URL(pds).origin, did);
+    if (!app) return card;
+    const { uri, ...fields } = app;
+    return { ...card, ...fields, status: card.status, sourceUrl: fields.sourceUrl ?? card.sourceUrl };
   } catch {
     return card;
   }

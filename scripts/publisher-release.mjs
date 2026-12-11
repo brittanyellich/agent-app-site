@@ -14,7 +14,7 @@ try {
   const assets = join(directory, "assets");
   await cp("dist", assets, { recursive: true });
   const ignoreFile = join(assets, ".assetsignore");
-  const publisherPaths = new Set(["/apps/manage/", "/oauth-client-metadata.json"]);
+  const publisherPaths = new Set(["/apps/manage/", "/apps/admin/", "/oauth-client-metadata.json"]);
   const rules = (await readFile(ignoreFile, "utf8")).split(/\r?\n/);
   await writeFile(ignoreFile, rules.filter((rule) => !publisherPaths.has(rule.trim())).join("\n"));
   await build({
@@ -24,6 +24,14 @@ try {
     format: "esm",
     target: "es2022",
     outfile: join(assets, "apps/manage/publisher.js"),
+  });
+  await build({
+    entryPoints: ["src/admin.js"],
+    bundle: true,
+    minify: true,
+    format: "esm",
+    target: "es2022",
+    outfile: join(assets, "apps/admin/admin.js"),
   });
 
   const config = JSON.parse(await readFile("wrangler.jsonc", "utf8"));
