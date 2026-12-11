@@ -4,7 +4,7 @@ import { searchApps } from "./search.js";
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname === "/mcp" || url.pathname === "/mcp/") return handleMcp(request, url);
+    if (url.pathname === "/mcp" || url.pathname === "/mcp/") return handleMcp(request, url, env?.PUBLISHER_PREVIEW === "true");
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
 
     if (url.pathname !== "/api/apps") {

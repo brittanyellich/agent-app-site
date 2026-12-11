@@ -19,6 +19,12 @@
       <div id="publisher-account" hidden><p id="publisher-identity"></p><button type="button" id="publisher-logout">Sign out</button></div>
       <p id="publisher-status" role="status">Loading publisher sign-in…</p>
     </section>
+    <section id="agent-draft-review" class="agent-draft-review" hidden aria-labelledby="agent-draft-title">
+      <h2 id="agent-draft-title">Listing proposed by your agent</h2>
+      <p id="agent-draft-summary"></p>
+      <p>Review the proposed details before signing in or publishing. Opening this link does not save a draft or write records.</p>
+      <div class="try-actions"><button type="button" id="use-agent-draft">Use proposed details</button><button type="button" id="dismiss-agent-draft" class="secondary">Dismiss</button></div>
+    </section>
     <div class="editor-layout">
       <form id="app-editor">
         <label>Draft <select id="drafts"><option value="">New app</option></select></label>
