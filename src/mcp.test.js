@@ -38,7 +38,7 @@ test("returns the REST catalog with MCP readiness filtering", async () => {
   assert.deepEqual(result.result.structuredContent.apps.map(({ name }) => name), apps.map(({ name }) => name));
   assert.equal(result.result.structuredContent.apps[0].mcpUrl, "https://tabhoard.at/mcp");
   const unavailable = await read(await send("tools/call", {
-    name: "search_apps", arguments: { query: "plan my week", connectableOnly: true },
+    name: "search_apps", arguments: { query: "book club reading", connectableOnly: true },
   }));
   assert.deepEqual(unavailable.result.structuredContent.apps, []);
 });
