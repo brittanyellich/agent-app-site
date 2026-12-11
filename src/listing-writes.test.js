@@ -71,3 +71,18 @@ test("an imported store listing reuses its linked Agent Apps record after a URL 
   assert.equal(targets[listing], primary);
   assert.equal(targets[store], existing);
 });
+
+test("points the listing at a separate app account's profile without writing one here", async () => {
+  const { appProfileUriFor } = await import("./listing-writes.js");
+  const appProfileUri = appProfileUriFor("did:plc:appaccountappaccountapp");
+  const writes = prepareWrites({ draft: { ...draft, community: false, store: false }, targets: {}, uploads: [],
+    did: "did:plc:creator", now: "2026-12-10T00:00:00.000Z", nextKey: () => "3mq2z3a2bzb2n", appProfileUri });
+  assert.deepEqual(writes.map(({ collection }) => collection), ["at.agentapps.listing"]);
+  assert.equal(writes[0].value.profileUri, appProfileUri);
+});
+
+test("publishes only the app profile from the app account", () => {
+  const writes = prepareWrites({ draft: { ...draft, community: true, store: true }, targets: {}, uploads: [],
+    did: "did:plc:appaccountappaccountapp", now: "2026-12-10T00:00:00.000Z", only: ["community.lexicon.app.profile"] });
+  assert.deepEqual(writes.map(({ collection, rkey }) => [collection, rkey]), [["community.lexicon.app.profile", "self"]]);
+});

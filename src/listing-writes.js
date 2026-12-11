@@ -54,8 +54,9 @@ export function findTargets(records, draft, existingUri, importedStoreUri) {
   return { [listing]: previous, [profile]: community, [store]: existingStore };
 }
 
-export function prepareWrites({ draft, targets, uploads, did, now, nextKey = TID.nextStr }) {
-  const output = recordsFor({ ...draft, createdAt: now, updatedAt: now });
+export function prepareWrites({ draft, targets, uploads, did, now, nextKey = TID.nextStr, appProfileUri, only }) {
+  const output = recordsFor({ ...draft, createdAt: now, updatedAt: now })
+    .filter(([record]) => !only || only.includes(record.$type));
   const keys = Object.fromEntries(output.map(([record]) => {
     const collection = record.$type;
     return [collection, targets[collection]?.uri.split("/").at(-1) ?? (collection === profile ? "self" : nextKey())];
@@ -67,6 +68,7 @@ export function prepareWrites({ draft, targets, uploads, did, now, nextKey = TID
     if (collection === listing) {
       if (uploads.length) value.images = mergeArtwork(previous.images, uploads);
       if (keys[profile]) value.profileUri = `at://${did}/${profile}/${keys[profile]}`;
+      else if (appProfileUri) value.profileUri = appProfileUri;
       if (keys[store]) value.storeUri = `at://${did}/${store}/${keys[store]}`;
     } else if (collection === profile) {
       value.links = mergeLinks(previous.links, record.links, "role", "uri");
@@ -103,4 +105,11 @@ export function prepareWrites({ draft, targets, uploads, did, now, nextKey = TID
       value,
     };
   });
+}
+
+const profileUriPattern = /^at:\/\/(did:[a-z0-9]+:[a-zA-Z0-9._:%-]+)\/community\.lexicon\.app\.profile\/self$/;
+export function appProfileUriFor(did) {
+  const uri = `at://${did}/${profile}/self`;
+  if (!profileUriPattern.test(uri)) throw new Error("The app account could not be resolved.");
+  return uri;
 }

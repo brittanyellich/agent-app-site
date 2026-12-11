@@ -65,3 +65,11 @@ test("local MCP proposes a title edit for an exact existing record", async () =>
     uri: uri.replace("fyi.atstore.listing.detail", "app.bsky.feed.post"), title: "New title",
   }))), /record URI/);
 });
+
+test("accepts an app account handle or DID in proposals and rejects anything else", async () => {
+  const { listingDraft } = await import("../dist/apps/manage/handoff.js");
+  const base = { name: "Planner", summary: "Plan.", setupUrl: "https://planner.crate.social/", mcpUrl: "https://planner.crate.social/mcp" };
+  assert.equal(listingDraft({ ...base, appAccount: "@planner.crate.social" }).appAccount, "@planner.crate.social");
+  assert.equal(listingDraft({ ...base, appAccount: "did:plc:abc" }).appAccount, "did:plc:abc");
+  assert.throws(() => listingDraft({ ...base, appAccount: "<script>" }));
+});

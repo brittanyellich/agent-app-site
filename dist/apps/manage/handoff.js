@@ -1,5 +1,5 @@
 const fields = {
-  name: 80, summary: 150, description: 1500, setupUrl: 512, mcpUrl: 512, sourceUrl: 512,
+  appAccount: 253, name: 80, summary: 150, description: 1500, setupUrl: 512, mcpUrl: 512, sourceUrl: 512,
 };
 const booleans = ["community", "store"];
 
@@ -10,6 +10,7 @@ export function listingDraft(input) {
     const value = input[name];
     if (value === undefined) continue;
     if (typeof value !== "string" || value.length > max) throw new Error("Invalid listing draft field.");
+    if (name === "appAccount" && !/^@?[a-zA-Z0-9.-]{1,253}$|^did:[a-z0-9]+:[a-zA-Z0-9._:%-]+$/.test(value.trim())) throw new Error("Invalid app account.");
     if (name.endsWith("Url")) {
       const url = new URL(value);
       if (url.protocol !== "https:" || url.username || url.password) throw new Error("Use HTTPS URLs without credentials.");

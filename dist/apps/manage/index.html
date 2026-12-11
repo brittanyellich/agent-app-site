@@ -19,6 +19,11 @@
       <div id="publisher-account" hidden><p id="publisher-identity"></p><button type="button" id="publisher-logout">Sign out</button></div>
       <p id="publisher-status" role="status">Loading publisher sign-in…</p>
     </section>
+    <section id="app-profile-step" class="agent-draft-review" hidden aria-labelledby="app-profile-title">
+      <h2 id="app-profile-title">Next: publish the app profile from the app’s account</h2>
+      <p id="app-profile-summary"></p>
+      <div class="try-actions"><button type="button" id="app-profile-publish">Publish app profile</button><button type="button" id="app-profile-dismiss" class="secondary">Skip for now</button></div>
+    </section>
     <section id="agent-draft-review" class="agent-draft-review" hidden aria-labelledby="agent-draft-title">
       <h2 id="agent-draft-title">Listing proposed by your agent</h2>
       <p id="agent-draft-summary"></p>
@@ -54,6 +59,10 @@
           <legend>Listing destinations</legend>
           <p>Agent Apps is included in every preview.</p>
           <label class="check"><input type="checkbox" name="community"> Lexicon Community app profile</label>
+          <div id="app-account-fields" hidden>
+            <p>The app profile is the app’s own identity record. Each account has one, so publish it from a dedicated account for this app, not your personal account. You’ll sign in as that account after publishing the listing.</p>
+            <label>App account handle <input name="appAccount" placeholder="myapp.example.com" maxlength="253" autocomplete="off"></label>
+          </div>
           <label class="check"><input type="checkbox" name="store"> AT Store listing</label>
           <div id="store-fields" hidden>
             <label>AT Store slug <input name="slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" maxlength="100"></label>
