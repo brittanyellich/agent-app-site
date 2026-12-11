@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       enable_publisher:
-        description: Include the Atmosphere publisher editor and OAuth client metadata
+        description: Include the publisher editor, library approvals page and OAuth client metadata
         type: boolean
-        default: false
+        default: true
 
 permissions:
   contents: read

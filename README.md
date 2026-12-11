@@ -50,7 +50,7 @@ The test substitutes handle and DID discovery for that account and permits its H
 
 ### Publisher release switch
 
-The production workflow defaults to the public build with the editor excluded. An authorized manual deployment can explicitly set **Include the Atmosphere publisher editor and OAuth client metadata**. Leave it off until the separate publisher release decision. A subsequent default deployment excludes those routes again.
+The publisher is released. Manual production deployments include the editor, the library approvals page and OAuth client metadata by default. Clear **Include the publisher editor, library approvals page and OAuth client metadata** to deploy the read-only build, which excludes those routes.
 
 Run `npm run deploy:check` to dry-run the default build and `npm run deploy:publisher -- --dry-run` to dry-run the enabled build. Run `npm run dev:publisher-release -- --port 18778` to serve the enabled release locally. The release uses the production Worker and keeps the local-only publisher MCP and connector preview disabled.
 
