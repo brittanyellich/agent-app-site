@@ -21,7 +21,6 @@ const starter = {
   setupUrl: "https://tabhoard.at/",
   mcpUrl: "https://tabhoard.at/mcp",
   sourceUrl: "https://github.com/brittanyellich/tabhoard",
-  community: true,
 };
 const field = (name) => form.elements.namedItem(name);
 const urls = ["setupUrl", "mcpUrl", "sourceUrl", "iconUrl", "heroUrl"];
@@ -42,6 +41,10 @@ function updateStoreFields() {
   }
   field("iconUrl").required = false;
   field("summary").setCustomValidity("");
+  const community = field("community").checked;
+  document.getElementById("app-account-fields").hidden = !community;
+  field("appAccount").disabled = !community;
+  field("appAccount").required = community;
 }
 
 function loadDraft(draft = {}) {
@@ -114,7 +117,7 @@ picker.addEventListener("change", () => loadDraft(
 form.addEventListener("input", (event) => {
   if (event.target.name) event.target.setCustomValidity("");
   if (event.target.name === "heroUrl") field("heroAlt").setCustomValidity("");
-  if (event.target.name === "store") updateStoreFields();
+  if (event.target.name === "store" || event.target.name === "community") updateStoreFields();
   previewDraft();
 });
 form.addEventListener("submit", (event) => {

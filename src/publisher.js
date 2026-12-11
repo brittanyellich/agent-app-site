@@ -2,7 +2,8 @@ import { BrowserOAuthClient } from "@atproto/oauth-client-browser";
 import { readReviewEdit, resolveOwnedEdit } from "../dist/apps/manage/handoff.js";
 import metadata from "../dist/oauth-client-metadata.json";
 import { publisherFetch } from "./publisher-fetch.js";
-import { collections, findTargets, listing, prepareWrites, profile, store } from "./listing-writes.js";
+import { appProfileUriFor, collections, findTargets, listing, prepareWrites, profile, store } from "./listing-writes.js";
+import { resolvePds } from "./directory.js";
 
 const byId = (id) => document.getElementById(id);
 const login = byId("publisher-login");
@@ -17,6 +18,8 @@ const confirm = byId("confirm-publish");
 const signOut = byId("publisher-logout");
 const publishStatus = byId("editor-status");
 const pendingEditKey = "agentapps-publisher-title-proposal";
+const appProfileKey = "agentapps-app-profile-handoff";
+let signIn;
 let session;
 let saved = [];
 let pending;
@@ -32,6 +35,17 @@ async function rpc(method, params, payload) {
   const result = await response.json();
   if (!response.ok) throw Object.assign(new Error(result.message || result.error || "The PDS request failed."), { code: result.error });
   return result;
+}
+
+async function resolveAccount(input) {
+  const value = input.trim().replace(/^@/, "");
+  if (value.startsWith("did:")) return { did: value, handle: value };
+  const url = new URL("https://public.api.bsky.app/xrpc/com.atproto.identity.resolveHandle");
+  url.search = new URLSearchParams({ handle: value });
+  const response = await publisherFetch(url);
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || typeof result.did !== "string") throw new Error(`Couldn’t find the app account @${value}.`);
+  return { did: result.did, handle: value };
 }
 
 async function list(collection) {
@@ -77,7 +91,7 @@ async function loadListing() {
   editor.dispatchEvent(new Event("reset-listing"));
   populate({
     ...value, summary: value.description, description: storeRecord?.value.description,
-    community: Boolean(value.profileUri), store: Boolean(storeRecord),
+    community: Boolean(value.profileUri), appAccount: value.profileUri?.split("/")[2], store: Boolean(storeRecord),
     slug: storeRecord?.value.slug, category: storeRecord?.value.categorySlug?.[0],
   });
   publishStatus.textContent = value.images?.length
@@ -151,8 +165,10 @@ editor.addEventListener("publish-listing", (event) => {
     const draft = event.detail;
     const images = selectedImages(draft);
     pending = { draft, images, uri: picker.value, storeUri: storePicker.value };
-    const destinations = ["Agent Apps", ...(draft.community ? ["Lexicon Community"] : []), ...(draft.store ? ["AT Store"] : [])];
-    byId("publish-summary").textContent = `${draft.name} will be written to your public Atmosphere repository for ${destinations.join(", ")}.`;
+    const destinations = ["Agent Apps", ...(draft.store ? ["AT Store"] : [])];
+    const appAccount = draft.appAccount?.replace(/^@/, "");
+    byId("publish-summary").textContent = `${draft.name} will be written to your public Atmosphere repository for ${destinations.join(" and ")}.` +
+      (draft.community ? ` The Lexicon Community app profile belongs to @${appAccount}. If that isn’t this account, you’ll publish it next by signing in as @${appAccount}.` : "");
     dialog.showModal();
   } catch (error) {
     publishStatus.textContent = error.message;
@@ -179,7 +195,10 @@ confirm.addEventListener("click", async () => {
     if (knownStore && !records[store].some((record) => record.uri === storeUri && record.cid === knownStore.cid)) {
       throw new Error("The AT Store listing changed since you opened it. Reload the page before editing it again.");
     }
-    const targets = findTargets(records, draft, uri, storeUri);
+    const appAccount = draft.community ? await resolveAccount(draft.appAccount ?? "") : undefined;
+    const elsewhere = appAccount && appAccount.did !== session.did;
+    const writeDraft = elsewhere ? { ...draft, community: false } : draft;
+    const targets = findTargets(records, writeDraft, uri, storeUri);
     if (draft.store && !images.some(({ purpose }) => purpose === "icon") && !targets[store]?.value.icon) {
       throw new Error("Upload an icon file to create an AT Store listing.");
     }
@@ -189,7 +208,10 @@ confirm.addEventListener("click", async () => {
       const { blob } = await rpc("com.atproto.repo.uploadBlob", undefined, file);
       uploads.push({ ...image, image: blob });
     }
-    const writes = prepareWrites({ draft, targets, uploads, did: session.did, now: new Date().toISOString() });
+    const writes = prepareWrites({
+      draft: writeDraft, targets, uploads, did: session.did, now: new Date().toISOString(),
+      ...(elsewhere && { appProfileUri: appProfileUriFor(appAccount.did) }),
+    });
     await rpc("com.atproto.repo.applyWrites", undefined, { repo: session.did, swapCommit, writes });
     const published = writes.map(({ collection, rkey }) => `at://${session.did}/${collection}/${rkey}`);
     byId("published-results").replaceChildren(...published.map((uri) => {
@@ -198,6 +220,16 @@ confirm.addEventListener("click", async () => {
       return item;
     }));
     publishStatus.textContent = "Published to your Atmosphere account. Directory indexing can take longer.";
+    if (elsewhere) {
+      const listingWrite = writes.find(({ collection }) => collection === listing);
+      const images = (listingWrite.value.images ?? []).filter(({ purpose }) => purpose === "icon" || purpose === "cover")
+        .map(({ purpose, alt, image }) => ({ purpose, alt, cid: image.ref?.$link ?? image.ref?.toString(), mimeType: image.mimeType }));
+      const { appAccount: _, ...profileDraft } = draft;
+      localStorage.setItem(appProfileKey, JSON.stringify({
+        app: appAccount, creatorDid: session.did, draft: { ...profileDraft, community: true }, images,
+      }));
+      showAppProfileStep();
+    }
     for (const id of ["upload-icon", "upload-cover", "upload-screenshots"]) byId(id).value = "";
     byId("screenshot-alts").replaceChildren();
     await refreshListings(published[0]).catch(() => {
@@ -240,6 +272,79 @@ editor.addEventListener("review-listing-edit", async ({ detail: { edit, accept }
   }
 });
 
+function readAppProfileHandoff() {
+  try {
+    return JSON.parse(localStorage.getItem(appProfileKey) ?? "null");
+  } catch {
+    return null;
+  }
+}
+
+function showAppProfileStep() {
+  const handoff = readAppProfileHandoff();
+  const section = byId("app-profile-step");
+  section.hidden = !handoff;
+  if (!handoff) return;
+  const here = session?.did === handoff.app.did;
+  byId("app-profile-summary").textContent = here
+    ? `Signed in as @${handoff.app.handle}. Publish the ${handoff.draft.name} app profile to this account.`
+    : `Your listing points to @${handoff.app.handle} for its app profile. Sign in as @${handoff.app.handle} to publish it. You’ll be signed out of this account first.`;
+  byId("app-profile-publish").textContent = here ? "Publish app profile" : `Sign in as @${handoff.app.handle}`;
+}
+
+async function copyImages(handoff) {
+  if (!handoff.images.length) return [];
+  const pds = await resolvePds(handoff.creatorDid);
+  const uploads = [];
+  for (const { purpose, alt, cid, mimeType } of handoff.images) {
+    const url = new URL("/xrpc/com.atproto.sync.getBlob", pds);
+    url.search = new URLSearchParams({ did: handoff.creatorDid, cid });
+    const response = await publisherFetch(url);
+    if (!response.ok) throw new Error("The listing artwork couldn’t be copied.");
+    const file = new File([await response.blob()], purpose, { type: mimeType });
+    const { blob } = await rpc("com.atproto.repo.uploadBlob", undefined, file);
+    uploads.push({ purpose, alt, image: blob });
+  }
+  return uploads;
+}
+
+async function publishAppProfile() {
+  const handoff = readAppProfileHandoff();
+  if (!handoff) return;
+  if (session?.did !== handoff.app.did) {
+    if (session) await session.signOut().catch(() => {});
+    await signIn(handoff.app.handle);
+    return;
+  }
+  const button = byId("app-profile-publish");
+  button.disabled = true;
+  const message = byId("app-profile-summary");
+  try {
+    const { cid: swapCommit } = await rpc("com.atproto.sync.getLatestCommit", { did: session.did });
+    const existing = (await list(profile)).find(({ uri }) => uri.endsWith("/self"));
+    const site = (url) => url?.replace(/\/$/, "");
+    if (existing && !existing.value.links?.some(({ uri }) => site(uri) === site(handoff.draft.setupUrl))) {
+      throw new Error(`@${handoff.app.handle} already has an app profile for a different app.`);
+    }
+    message.textContent = "Copying artwork…";
+    const uploads = await copyImages(handoff).catch((error) => {
+      message.textContent = error.message + " Publishing without it.";
+      return [];
+    });
+    const writes = prepareWrites({
+      draft: handoff.draft, targets: { [profile]: existing }, uploads, did: session.did,
+      now: new Date().toISOString(), only: [profile],
+    });
+    await rpc("com.atproto.repo.applyWrites", undefined, { repo: session.did, swapCommit, writes });
+    localStorage.removeItem(appProfileKey);
+    message.textContent = `Published at://${session.did}/${profile}/self. You can sign out of @${handoff.app.handle} now.`;
+    button.hidden = true;
+  } catch (error) {
+    message.textContent = error.message;
+    button.disabled = false;
+  }
+}
+
 async function start() {
   const loopback = location.hostname === "127.0.0.1";
   if (!loopback && location.origin !== "https://agentapps.at") {
@@ -258,6 +363,15 @@ async function start() {
     sessionStorage.removeItem(pendingEditKey);
     if (pendingEdit && readReviewEdit(pendingEdit)) location.hash = pendingEdit;
   }
+  signIn = (handle) => client.signInRedirect(handle, { scope: metadata.scope });
+  byId("app-profile-publish").addEventListener("click", () => publishAppProfile().catch((error) => {
+    byId("app-profile-summary").textContent = error.message;
+  }));
+  byId("app-profile-dismiss").addEventListener("click", () => {
+    localStorage.removeItem(appProfileKey);
+    showAppProfileStep();
+  });
+  showAppProfileStep();
   login.hidden = Boolean(session);
   account.hidden = !session;
   status.textContent = "";

@@ -240,6 +240,7 @@ try {
     form.elements.name.dispatchEvent(new Event("input", { bubbles:true }));
     form.elements.community.checked = true;
     form.elements.community.dispatchEvent(new Event("input", { bubbles:true }));
+    form.elements.appAccount.value = ${JSON.stringify(account.did)};
     const transfer = new DataTransfer();
     transfer.items.add(new File([Uint8Array.from(atob(${JSON.stringify(png.toString("base64"))}), char => char.charCodeAt(0))], "cover.png", {type:"image/png"}));
     document.querySelector("#upload-cover").files = transfer.files;

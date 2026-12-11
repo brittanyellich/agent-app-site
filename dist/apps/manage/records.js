@@ -15,7 +15,7 @@ export function recordsFor(draft) {
     records.push([{
       $type: "community.lexicon.app.profile", name, description: summary, links, createdAt, updatedAt,
       ...(description && { longDescription: description }), ...(images.length && { images }),
-    }, "Uses the app publisher’s profile at record key self."]);
+    }, "The app’s own identity record, at record key self. Publish it from the app’s dedicated account, not a personal account."]);
   }
   if (draft.store) {
     records.push([{
