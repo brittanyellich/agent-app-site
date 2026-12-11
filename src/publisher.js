@@ -1,5 +1,5 @@
 import { BrowserOAuthClient } from "@atproto/oauth-client-browser";
-import { readReviewEdit, resolveOwnedEdit } from "../dist/apps/manage/handoff.js";
+import { editFormFields, readReviewEdit, resolveOwnedEdit } from "../dist/apps/manage/handoff.js";
 import metadata from "../dist/oauth-client-metadata.json";
 import { publisherFetch } from "./publisher-fetch.js";
 import { appProfileUriFor, collections, findTargets, listing, prepareWrites, profile, store } from "./listing-writes.js";
@@ -254,7 +254,7 @@ confirm.addEventListener("click", async () => {
 
 editor.addEventListener("review-listing-edit", async ({ detail: { edit, accept } }) => {
   if (!session) {
-    status.textContent = "Sign in with the listing’s publisher account to review this title change.";
+    status.textContent = "Sign in with the listing’s publisher account to review these changes.";
     login.elements.handle.focus();
     return;
   }
@@ -270,9 +270,9 @@ editor.addEventListener("review-listing-edit", async ({ detail: { edit, accept }
       picker.value = record.uri;
       await loadListing();
     }
-    populate({ name: edit.title });
+    populate(editFormFields(edit));
     accept();
-    publishStatus.textContent = "Proposed title loaded. Review the listing before publishing.";
+    publishStatus.textContent = "Proposed changes loaded. Review the listing before publishing.";
     editor.elements.name.focus();
   } catch (error) {
     status.textContent = error.message;

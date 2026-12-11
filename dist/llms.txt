@@ -14,7 +14,7 @@ Search this site's library with GET /api/apps?q=<URL-encoded task>, for example 
 
 ## Publish an app
 
-Connect to https://agentapps.at/mcp and call prepare_app_listing with the app's name, summary, description, setup URL and MCP URL. It returns a review link. The person opens it, signs in with their Atmosphere account and confirms before anything is written. Use prepare_listing_title_edit to propose a new title for an existing listing. New publishers appear in the library after approval.
+Connect to https://agentapps.at/mcp. Start with list_publisher_listings for the person's handle to see what they've already published, including icon and cover status, so you don't create a duplicate. Then call prepare_app_listing with the app's name, summary, description, setup URL and MCP URL. Pass appAccount (the app's own account) to include the Lexicon Community app profile; it's on by default when appAccount is given. You can pass iconUrl, heroUrl and coverFocus as image links; uploaded images and screenshots are added in the editor. The tool checks the MCP URL and warns if it doesn't answer like an MCP endpoint (a 401 with OAuth metadata is fine). It returns a review link. The person opens it, signs in with their Atmosphere account and confirms before anything is written. No tool publishes on its own. Use prepare_listing_edit to propose changes to an existing listing, such as its description, URLs, app account or cover focus. New publishers appear in the library after approval.
 
 ## Build an app
 
