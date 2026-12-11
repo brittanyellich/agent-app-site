@@ -15,6 +15,8 @@
   },
   "dependencies": {
     "@atproto/common-web": "0.5.22",
-    "@atproto/oauth-client-browser": "0.5.22"
+    "@atproto/oauth-client-browser": "0.5.22",
+    "@modelcontextprotocol/server": "2.3.1",
+    "zod": "4.6.7"
   }
 }
