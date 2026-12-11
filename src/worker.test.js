@@ -50,12 +50,12 @@ test("serves app detail pages and the app API by slug", async () => {
 });
 
 test("serves the live library as Markdown for agents", async () => {
-  const env = { ASSETS: { fetch: () => new Response("# Agent Apps\n\n- [App library](/apps.md): old\n- [Old](https://old.example/)\n\n## Build an app\n") } };
+  const env = { ASSETS: { fetch: () => new Response("# Agent Apps\n\n- [App library](/apps.md): old\n- [Old](https://old.example/)\n\n## Publish an app\n\nUse prepare_app_listing.\n\n## Build an app\n") } };
   const library = await (await worker.fetch(new Request(origin + "/apps.md"), env)).text();
   assert.match(library, /\[Planner\]\(\/apps\/planner\.md\)/);
   const llms = await (await worker.fetch(new Request(origin + "/llms.txt"), env)).text();
   assert.doesNotMatch(llms, /old\.example/);
-  assert.match(llms, /\[Collective\]\(\/apps\/collective\.md\)[^\n]*\n[\s\S]*## Build an app/);
+  assert.match(llms, /\[Collective\]\(\/apps\/collective\.md\)[\s\S]*\(In design\)\n\n## Publish an app\n\nUse prepare_app_listing\.[\s\S]*## Build an app/);
   const app = await worker.fetch(new Request(origin + "/apps/planner.md"), env);
   assert.equal(app.headers.get("Content-Type"), "text/markdown; charset=utf-8");
   assert.match(await app.text(), /^# Planner\n[\s\S]*Visit app: https:\/\/planner\.crate\.social\//);
