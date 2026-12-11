@@ -12,7 +12,7 @@
     "dev:publisher": "npm run build && node scripts/stage-publisher-preview.mjs && wrangler dev --config .wrangler/publisher-preview/wrangler.json --ip 127.0.0.1 --port 18768"
   },
   "devDependencies": {
-    "@modelcontextprotocol/client": "2.3.1",
+    "@modelcontextprotocol/client": "2.5.0",
     "esbuild": "0.28.2",
     "wrangler": "4.173.1"
   },
