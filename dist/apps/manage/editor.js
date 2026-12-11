@@ -1,4 +1,4 @@
-import { readReviewDraft, readReviewEdit } from "./handoff.js";
+import { editFormFields, readReviewDraft, readReviewEdit } from "./handoff.js";
 import { recordsFor } from "./records.js";
 
 const form = document.getElementById("app-editor");
@@ -184,15 +184,17 @@ function showProposal() {
   try {
     editProposal = location.hash.startsWith("#edit=") ? readReviewEdit(location.hash) : null;
     if (editProposal) {
-      proposalStatus.textContent = `Proposed title: ${editProposal.title}. Target: ${editProposal.uri}`;
+      const changed = Object.keys(editFormFields(editProposal)).join(", ");
+      proposalStatus.textContent = `Proposed changes to ${changed}. Target: ${editProposal.uri}`;
       useProposal.hidden = false;
-      useProposal.textContent = "Review title change";
+      useProposal.textContent = "Review proposed changes";
       return;
     }
     useProposal.textContent = "Use proposed details";
     proposal = readReviewDraft(location.hash);
     const destinations = ["Agent Apps", ...(proposal.community ? ["Lexicon Community"] : []), ...(proposal.store ? ["AT Store"] : [])];
-    proposalStatus.textContent = `${proposal.name} · ${proposal.setupUrl} · ${destinations.join(", ")}`;
+    const images = proposal.iconUrl || proposal.heroUrl ? " · images from links" : " · add images below";
+    proposalStatus.textContent = `${proposal.name} · ${proposal.setupUrl} · ${destinations.join(", ")}${images}`;
     useProposal.hidden = false;
   } catch {
     proposalStatus.textContent = "This proposal is incomplete or invalid.";
