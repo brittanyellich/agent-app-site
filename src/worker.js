@@ -18,6 +18,6 @@ export default {
     }
 
     const query = url.searchParams.get("q") ?? "";
-    return Response.json({ apps: searchApps(query) });
+    return Response.json({ apps: await searchApps(query) });
   },
 };

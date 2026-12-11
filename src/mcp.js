@@ -24,7 +24,7 @@ function makeServer(publisherOrigin) {
     }).strict(),
     outputSchema: z.object({ apps: z.array(appResult) }),
   }, async ({ query = "", connectableOnly = false }) => {
-    const apps = searchApps(query)
+    const apps = (await searchApps(query))
       .filter((app) => !connectableOnly || app.mcpUrl)
       .map(({ name, description, status, setupUrl, mcpUrl, sourceUrl }) => ({
         name, description, status, setupUrl, mcpUrl, sourceUrl,
