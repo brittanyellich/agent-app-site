@@ -1,6 +1,7 @@
 import { BrowserOAuthClient } from "@atproto/oauth-client-browser";
 import { readReviewEdit, resolveOwnedEdit } from "../dist/apps/manage/handoff.js";
 import metadata from "../dist/oauth-client-metadata.json";
+import { publisherFetch } from "./publisher-fetch.js";
 import { collections, findTargets, listing, prepareWrites, profile, store } from "./listing-writes.js";
 
 const byId = (id) => document.getElementById(id);
@@ -37,7 +38,7 @@ async function list(collection) {
   const records = [];
   let cursor;
   do {
-    const page = await rpc("com.atproto.repo.listRecords", { repo: session.did, collection, limit: 100, ...(cursor && { cursor }) });
+    const page = await rpc("com.atproto.repo.listRecords", { repo: session.did, collection, limit: 25, ...(cursor && { cursor }) });
     records.push(...page.records);
     cursor = page.cursor;
   } while (cursor);
@@ -249,7 +250,7 @@ async function start() {
     ? "http://localhost?" + new URLSearchParams({ redirect_uri: location.origin + location.pathname, scope: metadata.scope })
     : metadata.client_id;
   // Use the SDK to generate DPoP keys, manage the OAuth exchange, and restore sessions.
-  const client = await BrowserOAuthClient.load({ clientId, handleResolver: "https://bsky.social" });
+  const client = await BrowserOAuthClient.load({ clientId, handleResolver: "https://bsky.social", fetch: publisherFetch });
   const restored = await client.init();
   session = restored?.session;
   if (restored && "state" in restored) {

@@ -44,7 +44,7 @@ The library starts from curated entries. After reviewing a published listing, ad
 
 ### Production publisher checklist
 
-1. Review the OAuth SDK’s transitive Zod 3 oversized-input advisory before enabling the editor.
+1. Review the OAuth SDK’s transitive Zod 3 oversized-input advisory before enabling the editor. The browser publisher limits decoded responses from the OAuth client and authenticated account requests to 1 MiB before parsing, and it requests listing pages of 25 records. This reduces exposure while the SDK still depends on Zod 3. The dependency remains affected in npm audit.
 2. Enable and build the publisher editor and client metadata in the production Worker. Verify sign-in and callback on the intended origin.
 3. Sign in as Tabhoard’s owner, import the existing AT Store record, and publish the Agent Apps record with artwork. Confirm the AT Store record retains its original URI.
 4. Bind the approved Agent Apps record URI to the existing Tabhoard card. Verify title, artwork, and links on the website and search results. Repeat for the other curated apps that have published listings.
