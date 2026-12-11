@@ -6,7 +6,7 @@ export const approvalCollection = "at.agentapps.approval";
 const listingCollection = "at.agentapps.listing";
 const relay = "https://relay1.us-east.bsky.network";
 const didPattern = /^did:(plc:[a-z2-7]{24}|web:[a-zA-Z0-9.-]+)$/;
-const cacheMs = 5 * 60 * 1000;
+const cacheMs = 60 * 1000;
 const maxPages = 4;
 let cache;
 
@@ -124,7 +124,7 @@ export async function readPublishedApps(fetchJson = fetch, now = Date.now()) {
     const apps = (await settle(dids, (did) => readPublisherApps(did, fetchJson))).flat();
     cache = { at: now, apps };
   } catch {
-    cache = { at: now - cacheMs + 30_000, apps: cache?.apps ?? [] };
+    cache = { at: now - cacheMs + 15_000, apps: cache?.apps ?? [] };
   }
   return cache.apps;
 }

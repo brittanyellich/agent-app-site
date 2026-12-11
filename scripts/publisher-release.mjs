@@ -38,6 +38,7 @@ try {
   config.$schema = relative(directory, config.$schema);
   config.main = relative(directory, config.main);
   config.assets.directory = "./assets";
+  config.vars = { ...config.vars, PUBLISHER_RELEASE: "true" };
   const configPath = join(directory, "wrangler.json");
   await writeFile(configPath, JSON.stringify(config, null, 2));
 

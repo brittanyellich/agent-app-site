@@ -2,12 +2,12 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import worker from "./worker.js";
 
-function send(method, params, headers = {}) {
+function send(method, params, headers = {}, env) {
   return worker.fetch(new Request("https://agentapps.at/mcp", {
     method: "POST",
     headers: { Accept: "application/json, text/event-stream", "Content-Type": "application/json", ...headers },
     body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
-  }));
+  }), env);
 }
 
 async function read(response) {
@@ -49,4 +49,15 @@ test("rejects cross-origin browser requests and validates tool inputs", async ()
     name: "search_apps", arguments: { query: "x".repeat(201) },
   }));
   assert.ok(invalid.error || invalid.result.isError);
+});
+
+test("the publisher release offers review-link publishing tools on agentapps.at", async () => {
+  const env = { PUBLISHER_RELEASE: "true" };
+  const list = await read(await send("tools/list", {}, {}, env));
+  assert.deepEqual(list.result.tools.map(({ name }) => name), ["search_apps", "prepare_app_listing", "prepare_listing_title_edit"]);
+  assert.ok(list.result.tools.every(({ annotations }) => annotations.readOnlyHint));
+  const call = await read(await send("tools/call", { name: "prepare_app_listing", arguments: {
+    name: "Planner", summary: "Plan your week with your agent.", setupUrl: "https://planner.crate.social/", mcpUrl: "https://planner.crate.social/mcp",
+  } }, {}, env));
+  assert.match(call.result.structuredContent.reviewUrl, /^https:\/\/agentapps\.at\/apps\/manage\/#draft=/);
 });
