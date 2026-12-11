@@ -86,3 +86,14 @@ test("publishes only the app profile from the app account", () => {
     did: "did:plc:appaccountappaccountapp", now: "2026-12-10T00:00:00.000Z", only: ["community.lexicon.app.profile"] });
   assert.deepEqual(writes.map(({ collection, rkey }) => [collection, rkey]), [["community.lexicon.app.profile", "self"]]);
 });
+
+test("saves the cover focus point and the library uses it to crop", async () => {
+  const { readListingRecord } = await import("./catalog.js");
+  const [write] = prepareWrites({ draft: { ...draft, community: false, store: false, heroUrl: "https://example.com/c.png", heroAlt: "Cover", coverFocus: "30 80" },
+    targets: {}, uploads: [], did: "did:plc:creator", now: "2026-12-10T00:00:00.000Z", nextKey: () => "3mq2z3a2bzb2n" });
+  assert.deepEqual(write.value.coverFocus, { x: 30, y: 80 });
+  const app = readListingRecord({ uri: "at://did:plc:creator/at.agentapps.listing/3mq2z3a2bzb2n", value: write.value }, "https://pds.example", "did:plc:creator");
+  assert.equal(app.imagePosition, "30% 80%");
+  const bad = readListingRecord({ uri: "at://did:plc:creator/at.agentapps.listing/3mq2z3a2bzb2n", value: { ...write.value, coverFocus: { x: "1;color:red", y: 2 } } }, "https://pds.example", "did:plc:creator");
+  assert.equal(bad.imagePosition, undefined);
+});

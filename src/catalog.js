@@ -31,6 +31,12 @@ function blobUrl(pds, did, image) {
   return url.href;
 }
 
+function focusPosition(focus) {
+  const valid = (n) => Number.isInteger(n) && n >= 0 && n <= 100;
+  if (!focus || !valid(focus.x) || !valid(focus.y)) return;
+  return `${focus.x}% ${focus.y}%`;
+}
+
 export function readListingRecord({ uri, value }, pds, did) {
   if (typeof uri !== "string" || !uri.startsWith(`at://${did}/${collection}/`) || value?.$type !== collection) return;
   const name = typeof value.name === "string" && value.name.trim();
@@ -53,6 +59,7 @@ export function readListingRecord({ uri, value }, pds, did) {
     mcpUrl,
     ...(httpsUrl(value.sourceUrl) && { sourceUrl: httpsUrl(value.sourceUrl) }),
     ...artwork,
+    ...(artwork?.imageUrl && focusPosition(value.coverFocus) && { imagePosition: focusPosition(value.coverFocus) }),
     uri,
     iconUrl: blobImage(pds, did, value.images, "icon")?.imageUrl ?? httpsUrl(value.iconUrl),
     screenshots: (Array.isArray(value.images) ? value.images : [])

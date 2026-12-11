@@ -215,3 +215,52 @@ useProposal.addEventListener("click", () => {
 document.getElementById("dismiss-agent-draft").addEventListener("click", dismissProposal);
 window.addEventListener("hashchange", showProposal);
 showProposal();
+
+const focusBox = document.getElementById("cover-focus");
+const focusImages = [document.getElementById("cover-focus-image"), ...focusBox.querySelectorAll(".cover-focus-previews img")];
+const coverUpload = document.getElementById("upload-cover");
+let coverObjectUrl;
+
+function showFocus() {
+  const match = /^(\d{1,3}) (\d{1,3})$/.exec(field("coverFocus").value);
+  const [x, y] = match ? [match[1], match[2]] : [50, 50];
+  const dot = document.getElementById("cover-focus-dot");
+  dot.style.left = x + "%";
+  dot.style.top = y + "%";
+  for (const image of focusImages.slice(1)) image.style.objectPosition = `${x}% ${y}%`;
+}
+
+function refreshCover() {
+  if (coverObjectUrl) URL.revokeObjectURL(coverObjectUrl);
+  coverObjectUrl = coverUpload.files[0] && URL.createObjectURL(coverUpload.files[0]);
+  const source = coverObjectUrl || field("heroUrl").value || form.dataset.coverUrl || "";
+  focusBox.hidden = !source;
+  for (const image of focusImages) image.src = source;
+  showFocus();
+}
+
+document.getElementById("cover-focus-pick").addEventListener("click", (event) => {
+  const box = event.currentTarget.getBoundingClientRect();
+  const clamp = (value) => Math.round(Math.min(100, Math.max(0, value)));
+  const x = event.detail ? clamp((event.clientX - box.left) / box.width * 100) : 50;
+  const y = event.detail ? clamp((event.clientY - box.top) / box.height * 100) : 50;
+  field("coverFocus").value = `${x} ${y}`;
+  showFocus();
+  previewDraft();
+});
+document.getElementById("cover-focus-reset").addEventListener("click", () => {
+  field("coverFocus").value = "";
+  showFocus();
+  previewDraft();
+});
+coverUpload.addEventListener("change", refreshCover);
+form.addEventListener("input", (event) => {
+  if (event.target.name === "heroUrl") refreshCover();
+  if (event.target.name === "coverFocus") showFocus();
+});
+form.addEventListener("cover-source", refreshCover);
+form.addEventListener("reset-listing", () => {
+  delete form.dataset.coverUrl;
+  refreshCover();
+});
+refreshCover();

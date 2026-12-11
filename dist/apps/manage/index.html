@@ -10,7 +10,7 @@
   <script src="/apps/manage/publisher.js" type="module"></script>
 </head>
 <body>
-  <header><a href="/" class="brand"><img src="/assets/agent-apps.png" alt="" width="30" height="30">Agent Apps</a><nav aria-label="Main"><a href="/about/">About</a><a href="/apps/">App library</a><a href="/llms.txt">For agents</a></nav></header>
+  <header><a href="/" class="brand"><img src="/assets/agent-apps.png" alt="" width="30" height="30">Agent Apps</a><nav aria-label="Main"><a href="/about/">About</a><a href="/apps/">App library</a><a href="/llms.txt">For agents</a><a href="/apps/manage/" class="nav-publish" aria-current="page">Publish an app</a></nav></header>
   <main class="wrap editor">
     <h1>Manage an app</h1>
     <p>Sign in with your Atmosphere account to edit or publish a public listing. You can also save a draft in this browser.</p>
@@ -51,6 +51,13 @@
           <label>Cover image description <input name="heroAlt" maxlength="300"></label>
           <label>Upload app icon <input id="upload-icon" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
           <label>Upload cover image <input id="upload-cover" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+          <div id="cover-focus" class="cover-focus" hidden>
+            <p>Click the cover to choose what stays in view when it’s cropped.</p>
+            <button type="button" id="cover-focus-pick" class="cover-focus-pick" aria-label="Choose the cover focus point"><img id="cover-focus-image" alt=""><span id="cover-focus-dot" class="cover-focus-dot"></span></button>
+            <div class="cover-focus-previews" aria-hidden="true"><img class="wide"><img class="card"></div>
+            <input type="hidden" name="coverFocus">
+            <button type="button" id="cover-focus-reset" class="secondary">Center it</button>
+          </div>
           <label>Upload screenshots <input id="upload-screenshots" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple></label>
           <div id="screenshot-alts"></div>
           <p>Images are uploaded to your account when you publish. A new screenshot selection replaces the existing screenshot set.</p>
