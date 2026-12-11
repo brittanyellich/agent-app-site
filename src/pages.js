@@ -35,8 +35,8 @@ export function appMarkdown(app) {
 // Replace the static app quicklinks in llms.txt with the live library.
 export function llmsText(source, apps) {
   const start = source.indexOf("- [App library](/apps.md)");
-  const end = source.indexOf("## Build an app");
-  if (start < 0 || end < start) return source;
+  const end = source.indexOf("\n## ", start) + 1;
+  if (start < 0 || end <= start) return source;
   const links = apps.map((app) => `- [${md(app.name)}](/apps/${app.slug}.md): ${md(app.description)} (${md(app.status)})`);
   return `${source.slice(0, start)}- [App library](/apps.md): Every app with availability and links.\n${links.join("\n")}\n\n${source.slice(end)}`;
 }
