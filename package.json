@@ -7,9 +7,11 @@
     "check": "node --check dist/story.js && node --check dist/library.js && node --check dist/about/layers.js && node --check dist/apps/manage/editor.js && node --test",
     "deploy:check": "wrangler deploy --dry-run",
     "deploy": "wrangler deploy",
-    "build": "esbuild src/publisher.js --bundle --minify --format=esm --target=es2022 --outfile=dist/apps/manage/publisher.js"
+    "build": "esbuild src/publisher.js --bundle --minify --format=esm --target=es2022 --outfile=dist/apps/manage/publisher.js",
+    "check:mcp": "node scripts/check-mcp.mjs"
   },
   "devDependencies": {
+    "@modelcontextprotocol/client": "2.3.1",
     "esbuild": "0.28.2",
     "wrangler": "4.173.1"
   },

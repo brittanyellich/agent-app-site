@@ -199,3 +199,10 @@ body>header{padding-inline:var(--page-gutter)}
 .editor dialog{max-width:min(32rem,calc(100% - 2rem));padding:1.5rem;border:1px solid var(--line);border-radius:1rem;background:var(--surface);color:var(--text)}
 .editor dialog h2{font-size:1.7rem}
 .editor dialog::backdrop{background:#12122699}
+
+.library-connect{max-width:37rem;margin:1.75rem 0;padding:.85rem 1rem;background:var(--surface);border:1px solid var(--line);border-radius:.8rem}
+.library-connect summary{cursor:pointer;font-weight:750}
+.library-connect p{font-size:1rem}
+.copy-mcp{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.4rem}
+.copy-mcp input{font-family:ui-monospace,monospace}
+.copy-mcp button[hidden],#copy-mcp-status:empty{display:none}
