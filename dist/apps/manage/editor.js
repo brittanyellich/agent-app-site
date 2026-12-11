@@ -1,3 +1,4 @@
+import { readReviewDraft } from "./handoff.js";
 import { recordsFor } from "./records.js";
 
 const form = document.getElementById("app-editor");
@@ -155,3 +156,41 @@ form.addEventListener("submit", (event) => {
 refreshPicker();
 updateStoreFields();
 previewDraft();
+
+const draftReview = document.getElementById("agent-draft-review");
+const proposalStatus = document.getElementById("agent-draft-summary");
+const useProposal = document.getElementById("use-agent-draft");
+let proposal;
+
+function dismissProposal() {
+  proposal = undefined;
+  draftReview.hidden = true;
+  if (location.hash.startsWith("#draft=")) history.replaceState(history.state, "", location.pathname + location.search);
+}
+
+function showProposal() {
+  proposal = undefined;
+  draftReview.hidden = !location.hash.startsWith("#draft=");
+  if (draftReview.hidden) return;
+  try {
+    proposal = readReviewDraft(location.hash);
+    const destinations = ["Agent Apps", ...(proposal.community ? ["Lexicon Community"] : []), ...(proposal.store ? ["AT Store"] : [])];
+    proposalStatus.textContent = `${proposal.name} · ${proposal.setupUrl} · ${destinations.join(", ")}`;
+    useProposal.hidden = false;
+  } catch {
+    proposalStatus.textContent = "This proposal is incomplete or invalid.";
+    useProposal.hidden = true;
+  }
+}
+
+useProposal.addEventListener("click", () => {
+  if (!proposal) return;
+  picker.value = "";
+  picker.dispatchEvent(new Event("change"));
+  loadDraft(proposal);
+  dismissProposal();
+  field("name").focus();
+});
+document.getElementById("dismiss-agent-draft").addEventListener("click", dismissProposal);
+window.addEventListener("hashchange", showProposal);
+showProposal();

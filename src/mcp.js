@@ -1,6 +1,7 @@
 import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { searchApps } from "./search.js";
+import { reviewUrl } from "../dist/apps/manage/handoff.js";
 
 const appResult = z.object({
   name: z.string(),
@@ -12,7 +13,7 @@ const appResult = z.object({
   sourceUrl: z.url().optional(),
 });
 
-const handler = createMcpHandler(() => {
+function makeServer(publisherOrigin) {
   const server = new McpServer({ name: "agent-apps", version: "1.0.0" });
   server.registerTool("search_apps", {
     description: "Find Atmosphere apps by name or by task. Results include readiness and setup links. A missing MCP URL means the library has no confirmed endpoint for that app.",
@@ -35,13 +36,45 @@ const handler = createMcpHandler(() => {
       content: [{ type: "text", text: JSON.stringify(structuredContent) }],
     };
   });
+  if (publisherOrigin) {
+    const httpsUrl = z.url({ protocol: /^https$/ }).max(512).refine((value) => {
+      const url = new URL(value);
+      return !url.username && !url.password;
+    }, "Use an HTTPS URL without credentials");
+    server.registerTool("prepare_app_listing", {
+      description: "Prepare public listing details and return a link for the publisher to review in the browser. This prepares a proposal only. The publisher signs in and confirms any write separately.",
+      annotations: { readOnlyHint: true, openWorldHint: false },
+      inputSchema: z.object({
+        name: z.string().trim().min(1).max(80),
+        summary: z.string().trim().min(1).max(150),
+        description: z.string().trim().max(1500).optional(),
+        setupUrl: httpsUrl,
+        mcpUrl: httpsUrl,
+        sourceUrl: httpsUrl.optional(),
+        community: z.boolean().optional(),
+        store: z.boolean().optional(),
+      }).strict(),
+      outputSchema: z.object({ reviewUrl: z.url() }),
+    }, async (input) => {
+      const data = { reviewUrl: reviewUrl(publisherOrigin, input) };
+      return {
+        structuredContent: data,
+        content: [{ type: "text", text: `Review this proposed listing in your browser: ${data.reviewUrl}` }],
+      };
+    });
+  }
   return server;
-});
+}
 
-export function handleMcp(request, url) {
+const handler = createMcpHandler(() => makeServer());
+
+export function handleMcp(request, url, publisherPreview = false) {
   const origin = request.headers.get("Origin");
   if (origin && origin !== url.origin) {
     return new Response("Origin not allowed", { status: 403 });
+  }
+  if (publisherPreview && url.hostname === "127.0.0.1" && url.protocol === "http:") {
+    return createMcpHandler(() => makeServer(url.origin)).fetch(request);
   }
   return handler.fetch(request);
 }
