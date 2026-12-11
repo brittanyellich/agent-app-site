@@ -45,7 +45,10 @@ function updateStoreFields() {
 }
 
 function loadDraft(draft = {}) {
+  const selectors = [picker, document.getElementById("published-apps"), document.getElementById("store-apps")];
+  const selected = selectors.map((select) => select.value);
   form.reset();
+  selectors.forEach((select, index) => { select.value = selected[index]; });
   for (const input of form.elements) {
     if (!input.name) continue;
     input.setCustomValidity("");
