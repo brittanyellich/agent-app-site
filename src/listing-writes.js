@@ -34,7 +34,8 @@ export function findTargets(records, draft, existingUri, importedStoreUri) {
   const sameUrl = (url) => canonical(url) === canonical(draft.setupUrl);
   const previous = existingUri
     ? records[listing].find(({ uri }) => uri === existingUri)
-    : records[listing].find(({ value }) => sameUrl(value.setupUrl));
+    : (importedStoreUri && records[listing].find(({ value }) => value.storeUri === importedStoreUri))
+      || records[listing].find(({ value }) => sameUrl(value.setupUrl));
   if (existingUri && !previous) throw new Error("This listing was removed. Reload before publishing.");
   const community = records[profile].find(({ uri }) => uri.endsWith("/self"));
   if (draft.community && community && community.uri !== previous?.value.profileUri &&

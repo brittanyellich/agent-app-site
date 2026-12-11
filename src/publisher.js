@@ -1,4 +1,5 @@
 import { BrowserOAuthClient } from "@atproto/oauth-client-browser";
+import { readReviewEdit, resolveOwnedEdit } from "../dist/apps/manage/handoff.js";
 import metadata from "../dist/oauth-client-metadata.json";
 import { collections, findTargets, listing, prepareWrites, profile, store } from "./listing-writes.js";
 
@@ -14,6 +15,7 @@ const dialog = byId("publish-confirm");
 const confirm = byId("confirm-publish");
 const signOut = byId("publisher-logout");
 const publishStatus = byId("editor-status");
+const pendingEditKey = "agentapps-publisher-title-proposal";
 let session;
 let saved = [];
 let pending;
@@ -87,7 +89,7 @@ picker.addEventListener("change", () => {
   loadListing().catch((error) => { publishStatus.textContent = error.message; });
 });
 byId("drafts").addEventListener("change", () => { picker.value = ""; storePicker.value = ""; });
-storePicker.addEventListener("change", () => {
+function loadStoreListing() {
   const record = storeListings.find(({ uri }) => uri === storePicker.value);
   picker.value = "";
   editor.dispatchEvent(new Event("reset-listing"));
@@ -106,7 +108,8 @@ storePicker.addEventListener("change", () => {
     category: value.categorySlug?.[0],
   });
   publishStatus.textContent = "Existing AT Store listing loaded. Its current artwork will be kept unless replaced.";
-});
+}
+storePicker.addEventListener("change", loadStoreListing);
 
 byId("upload-screenshots").addEventListener("change", (event) => {
   const labels = [...event.target.files].map((file) => {
@@ -171,6 +174,10 @@ confirm.addEventListener("click", async () => {
     if (known && !records[listing].some((record) => record.uri === uri && record.cid === known.cid)) {
       throw new Error("The listing changed since you opened it. Reload the page before editing it again.");
     }
+    const knownStore = storeListings.find((record) => record.uri === storeUri);
+    if (knownStore && !records[store].some((record) => record.uri === storeUri && record.cid === knownStore.cid)) {
+      throw new Error("The AT Store listing changed since you opened it. Reload the page before editing it again.");
+    }
     const targets = findTargets(records, draft, uri, storeUri);
     if (draft.store && !images.some(({ purpose }) => purpose === "icon") && !targets[store]?.value.icon) {
       throw new Error("Upload an icon file to create an AT Store listing.");
@@ -205,6 +212,33 @@ confirm.addEventListener("click", async () => {
   }
 });
 
+editor.addEventListener("review-listing-edit", async ({ detail: { edit, accept } }) => {
+  if (!session) {
+    status.textContent = "Sign in with the listing’s publisher account to review this title change.";
+    login.elements.handle.focus();
+    return;
+  }
+  // Resolve only against the signed-in repo's imported records. Never convert
+  // a missing edit target into a new listing.
+  try {
+    const { record } = resolveOwnedEdit(edit, session.did, { [listing]: saved, [store]: storeListings });
+    if (edit.collection === store) {
+      storePicker.value = record.uri;
+      loadStoreListing();
+    } else {
+      storePicker.value = "";
+      picker.value = record.uri;
+      await loadListing();
+    }
+    populate({ name: edit.title });
+    accept();
+    publishStatus.textContent = "Proposed title loaded. Review the listing before publishing.";
+    editor.elements.name.focus();
+  } catch (error) {
+    status.textContent = error.message;
+  }
+});
+
 async function start() {
   const loopback = location.hostname === "127.0.0.1";
   if (!loopback && location.origin !== "https://agentapps.at") {
@@ -216,7 +250,13 @@ async function start() {
     : metadata.client_id;
   // Use the SDK to generate DPoP keys, manage the OAuth exchange, and restore sessions.
   const client = await BrowserOAuthClient.load({ clientId, handleResolver: "https://bsky.social" });
-  session = (await client.init())?.session;
+  const restored = await client.init();
+  session = restored?.session;
+  if (restored && "state" in restored) {
+    const pendingEdit = sessionStorage.getItem(pendingEditKey);
+    sessionStorage.removeItem(pendingEditKey);
+    if (pendingEdit && readReviewEdit(pendingEdit)) location.hash = pendingEdit;
+  }
   login.hidden = Boolean(session);
   account.hidden = !session;
   status.textContent = "";
@@ -229,6 +269,8 @@ async function start() {
     event.preventDefault();
     status.textContent = "Opening Atmosphere sign-in…";
     try {
+      if (location.hash.startsWith("#edit=") && readReviewEdit(location.hash)) sessionStorage.setItem(pendingEditKey, location.hash);
+      else sessionStorage.removeItem(pendingEditKey);
       await client.signInRedirect(login.elements.handle.value.trim().replace(/^@/, ""), { scope: metadata.scope });
     } catch (error) {
       status.textContent = error.message;

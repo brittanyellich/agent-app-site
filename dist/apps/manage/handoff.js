@@ -35,3 +35,35 @@ export function readReviewDraft(hash) {
   const payload = new URLSearchParams(hash.slice(1)).get("draft");
   return payload === null ? null : listingDraft(JSON.parse(payload));
 }
+
+const listingUriPattern = /^at:\/\/(did:[a-z0-9]+:[a-zA-Z0-9._:%-]+)\/(at\.agentapps\.listing|fyi\.atstore\.listing\.detail)\/([234567abcdefghijklmnopqrstuvwxyz]{13})$/;
+
+export function listingEdit(input) {
+  const target = typeof input?.uri === "string" && input.uri.length <= 512 && listingUriPattern.exec(input.uri);
+  const title = typeof input?.title === "string" ? input.title.trim() : "";
+  if (!target || !title || title.length > 80) {
+    throw new Error("Provide an Agent Apps or AT Store record URI and a title of 1 to 80 characters.");
+  }
+  return { uri: input.uri, did: target[1], collection: target[2], title };
+}
+
+export function editReviewUrl(origin, draft) {
+  const { uri, title } = listingEdit(draft);
+  const url = new URL("/apps/manage/", origin);
+  url.hash = new URLSearchParams({ edit: JSON.stringify({ uri, title }) }).toString();
+  return url.href;
+}
+
+export function readReviewEdit(hash) {
+  if (hash.length > 6000) throw new Error("The proposed edit is too large.");
+  const payload = new URLSearchParams(hash.slice(1)).get("edit");
+  return payload === null ? null : listingEdit(JSON.parse(payload));
+}
+
+export function resolveOwnedEdit(input, did, records) {
+  const edit = listingEdit(input);
+  if (edit.did !== did) throw new Error("Sign in as the Atmosphere account that published this listing.");
+  const record = records[edit.collection]?.find(({ uri }) => uri === edit.uri);
+  if (!record) throw new Error("This listing is no longer available in your account.");
+  return { edit, record };
+}

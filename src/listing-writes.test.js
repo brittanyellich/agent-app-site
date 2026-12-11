@@ -63,3 +63,11 @@ test("explicitly imported AT Store listings keep their keys after a website chan
   assert.equal(write.value.externalUrl, changed.setupUrl);
   assert.deepEqual(write.value.categorySlug, ["books", "productivity"]);
 });
+
+test("an imported store listing reuses its linked Agent Apps record after a URL change", () => {
+  const existing = record(store, "original-store", { slug: draft.slug, externalUrl: draft.setupUrl });
+  const primary = record(listing, "original-app", { storeUri: existing.uri, setupUrl: "https://old.example/" });
+  const targets = findTargets({ ...empty, [listing]: [primary], [store]: [existing] }, draft, undefined, existing.uri);
+  assert.equal(targets[listing], primary);
+  assert.equal(targets[store], existing);
+});

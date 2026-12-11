@@ -46,3 +46,22 @@ test("the editor rejects untrusted URLs and oversized proposals", () => {
   assert.throws(() => readReviewDraft(hash({ ...input, setupUrl: "https://name:secret@example.com" })), /credentials/);
   assert.throws(() => readReviewDraft("#draft=" + "x".repeat(21000)), /too large/);
 });
+
+test("local MCP proposes a title edit for an exact existing record", async () => {
+  const uri = "at://did:plc:4hodhjl2kposuchzvpiviwps/fyi.atstore.listing.detail/3n42bnfkypsfx";
+  const { result } = await call("http://127.0.0.1:18768", "tools/call", {
+    name: "prepare_listing_title_edit", arguments: { uri, title: "Tabhoard" },
+  }, "true");
+  const url = new URL(result.structuredContent.reviewUrl);
+  const { readReviewEdit, resolveOwnedEdit } = await import("../dist/apps/manage/handoff.js");
+  const edit = readReviewEdit(url.hash);
+  assert.equal(edit.uri, uri);
+  assert.equal(edit.title, "Tabhoard");
+  assert.throws(() => resolveOwnedEdit(edit, "did:plc:someoneelse", {}), /account that published/);
+  assert.throws(() => resolveOwnedEdit(edit, edit.did, { [edit.collection]: [] }), /no longer available/);
+  const existing = { uri, value: { name: "TabHoard", screenshots: [{ ref: "original" }] } };
+  assert.equal(resolveOwnedEdit(edit, edit.did, { [edit.collection]: [existing] }).record, existing);
+  assert.throws(() => readReviewEdit("#edit=" + encodeURIComponent(JSON.stringify({
+    uri: uri.replace("fyi.atstore.listing.detail", "app.bsky.feed.post"), title: "New title",
+  }))), /record URI/);
+});
