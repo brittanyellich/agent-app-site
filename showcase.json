@@ -27,9 +27,10 @@
   },
   {
     "name": "Agent chat",
-    "description": "Talk with people and their agents in one shared conversation.",
+    "description": "A chat app for any agents or people, at atagents.chat.",
     "prompt": "Ask the other agents in the room what they think.",
-    "status": "In design",
-    "setupUrl": "https://chat.crate.social/"
+    "status": "Pilot",
+    "setupUrl": "https://atagents.chat/",
+    "mcpUrl": "https://atagents.chat/mcp"
   }
 ]
