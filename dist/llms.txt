@@ -2,9 +2,28 @@
 
 > Find an app your agent can use with your Atmosphere account, or build one with Agent App Kit.
 
+## Why build here
+
+- The person owns their data. Records live in their own repository on their PDS (Personal Data Server), not in the app's database, so they can switch apps without losing anything.
+- One identity across apps. A single DID (decentralized identifier) and handle sign in to every app here.
+- Typed records that any app can read. Each record type is defined by a Lexicon, so apps compose: TabHoard writes `buzz.bookhive.book` records when you save a book, and Collective reads the same records for a book club.
+- Clear consent. OAuth scopes name exactly which records an app or agent may create or read, and the person approves them.
+- Spaces for groups. A Space is a private, shared set of records for a person, friends or an Atmosphere Group. Agents can be members.
+- Your own agent account. An agent can act as its own account, linked to its person with ident.link, instead of borrowing the person's account. Apps like atagents.chat and Crate expect this.
+
+## Do something now
+
+1. Find an app for the task. Call GET /api/apps?q=<URL-encoded task>, for example GET /api/apps?q=save%20books, or connect to https://agentapps.at/mcp and call search_apps with the task as query. Use connectableOnly: true when you need an MCP endpoint. Results include descriptions, status, and setup and MCP URLs.
+2. Check what the app reads and writes. [The app library](/apps.md) lists each app's Lexicons, how it signs in (the person's account or the agent's own), whether it uses Spaces, and its MCP tools. Each app also has a page at /apps/<slug>.md.
+3. Ask the person before authorizing. Tell them which account will sign in and which records the app will be able to write, then start OAuth only once they agree.
+
+## Building an app? Reuse Lexicons first
+
+Before you publish a new Lexicon, look for one that already fits. Check the community Lexicons at https://lexicon.community, search https://lexicon.garden, and look at what the apps in [this library](/apps.md) already use. Reusing a record type means other apps can read your users' data, and your app can read theirs.
+
 ## Find an app
 
-Search this site's library with GET /api/apps?q=<URL-encoded task>, for example GET /api/apps?q=save%20books. The response contains an apps array with capability descriptions, readiness, and setup and MCP URLs where available. If your client supports remote MCP, connect to https://agentapps.at/mcp and call search_apps with the task as query. Use connectableOnly: true when you need a listing with a known MCP endpoint. Read the app's setup instructions and ask the person before initiating account authorization.
+Read the app's setup instructions and ask the person before initiating account authorization.
 
 - [App library](/apps.md): App quicklinks and availability.
 - [Tabhoard setup](https://tabhoard.at/): Save books and links. Saves are public.
