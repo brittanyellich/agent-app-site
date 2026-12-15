@@ -1,3 +1,5 @@
+import { agentDetails, detailLines, statusMeanings, unlisted } from "./agent-details.js";
+
 const md = (value = "") => String(value).replace(/[\\`*_[\]<>]/g, "\\$&").replace(/\s+/g, " ").trim();
 
 function libraryLine(app) {
@@ -7,11 +9,36 @@ function libraryLine(app) {
     app.sourceUrl && `[Source](${app.sourceUrl})`,
     app.mcpUrl && `MCP endpoint: \`${app.mcpUrl}\``,
   ].filter(Boolean);
-  return `- ${details.join(" · ")}.`;
+  return [`- ${details.join(" · ")}.`, ...detailLines(agentDetails(app), "  ")].join("\n");
+}
+
+function unlistedLine(app) {
+  return [
+    `- ${md(app.name)} · ${md(app.status)}. ${md(app.description)} · [Visit app](${app.setupUrl}) · MCP endpoint: \`${app.mcpUrl}\`.`,
+    ...detailLines(app, "  "),
+  ].join("\n");
 }
 
 export function libraryMarkdown(apps) {
-  return `# App library\n\nEach app links to a detail page with setup, MCP and source links.\n\n${apps.map(libraryLine).join("\n")}\n`;
+  const statuses = statusMeanings.map(([name, meaning]) => `- ${name}: ${meaning}`).join("\n");
+  return `# App library
+
+Each app links to a detail page with setup, MCP and source links. Under each app: the records it reads or writes, how it signs in (the person's account or the agent's own), whether it uses Spaces, and its MCP tools. "Unknown" means we haven't confirmed it.
+
+## Status
+
+${statuses}
+
+## Apps
+
+${apps.map(libraryLine).join("\n")}
+
+## Live, not yet listed
+
+${unlisted.map(unlistedLine).join("\n")}
+
+Ask the person before starting account authorization in any app.
+`;
 }
 
 export function appMarkdown(app) {
@@ -24,6 +51,7 @@ export function appMarkdown(app) {
   for (const link of app.links ?? []) lines.push(`- ${md(link.label)}: ${link.url}`);
   if (app.uri) lines.push(`- Listing record: \`${app.uri}\``);
   if (app.details) lines.push("", "## About", "", md(app.details));
+  lines.push("", "## For agents", "", ...detailLines(agentDetails(app)));
   if (app.prompt) lines.push("", "## Try asking", "", `> ${md(app.prompt)}`);
   if (app.screenshots?.length) {
     lines.push("", "## Screenshots", "", ...app.screenshots.map(({ url, alt }) => `- ![${md(alt)}](${url})`));
