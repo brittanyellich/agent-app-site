@@ -32,11 +32,7 @@ ${statuses}
 ## Apps
 
 ${apps.map(libraryLine).join("\n")}
-
-## Live, not yet listed
-
-${unlisted.map(unlistedLine).join("\n")}
-
+${unlisted.length ? `\n## Live, not yet listed\n\n${unlisted.map(unlistedLine).join("\n")}\n` : ""}
 Ask the person before starting account authorization in any app.
 `;
 }
