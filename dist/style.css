@@ -204,12 +204,28 @@ body>header{padding-inline:var(--page-gutter)}
 .editor dialog h2{font-size:1.7rem}
 .editor dialog::backdrop{background:#12122699}
 
-.library-connect{max-width:37rem;margin:1.75rem 0;padding:.85rem 1rem;background:var(--surface);border:1px solid var(--line);border-radius:.8rem}
-.library-connect summary{cursor:pointer;font-weight:750}
+.library-connect{margin:1.5rem 0}
 .library-connect p{font-size:1rem}
-.copy-mcp{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.4rem}
-.copy-mcp input{font-family:ui-monospace,monospace}
-.copy-mcp button[hidden],#copy-mcp-status:empty{display:none}
+.library-connect code{font-family:ui-monospace,monospace;overflow-wrap:anywhere}
+.connect-dialog{width:min(34rem,calc(100% - 2rem));max-height:calc(100svh - 2rem);padding:1.25rem 1.5rem 1.5rem;border:1px solid var(--line);border-radius:1rem;background:var(--surface);color:var(--text);box-shadow:0 20px 50px #12122640}
+.connect-dialog::backdrop{background:#121226a6}
+.connect-dialog[open]{animation:dialog-in .2s cubic-bezier(.2,.8,.2,1)}
+.connect-dialog[open]::backdrop{animation:dialog-fade .2s}
+@keyframes dialog-in{from{opacity:0;translate:0 .75rem;scale:.98}}
+@keyframes dialog-fade{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.connect-dialog[open],.connect-dialog[open]::backdrop{animation:none}}
+.connect-head{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.connect-head h2{font-size:1.5rem;margin:0}
+.connect-close{width:2.5rem;height:2.5rem;padding:0;font-size:1.6rem;line-height:1;background:none;color:var(--text);border-radius:.6rem;flex:none}
+.connect-close:hover{background:var(--inset)}
+.connect-dialog p{font-size:1rem;max-width:none}
+.connect-dialog label{display:block;font-weight:650;margin-top:1rem}
+.copy-row{display:flex;gap:.5rem;margin-top:.35rem}
+.copy-row input{flex:1;min-width:0;color:var(--text)}
+.copy-row #library-mcp-url{font-family:ui-monospace,monospace}
+.copy-row button{flex:none;min-width:5.5rem}
+#copy-mcp-status{min-height:1.5em;margin:.75rem 0 0}
+.connect-more{margin:.5rem 0 0;color:var(--muted)}
 .agent-draft-review{margin:0 0 1.5rem;padding:1.1rem;border:1px solid var(--line);border-radius:.8rem;background:var(--surface);overflow-wrap:anywhere}
 .agent-draft-review h2{font-size:1.5rem}
 .admin{display:grid;gap:1.5rem;padding-bottom:4rem;max-width:52rem}.admin-intro h1{font-size:clamp(2rem,5vw,3rem);margin:.1rem 0 .5rem}.admin-intro p{margin:0;max-width:60ch;color:var(--muted)}.admin-eyebrow{font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)!important}
