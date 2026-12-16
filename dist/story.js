@@ -2,21 +2,30 @@ const chapters = Array.from(document.querySelectorAll(".chapter"));
 const railLinks = document.querySelectorAll(".story-rail a");
 const stage = document.querySelector(".stage");
 const motion = matchMedia("(min-width: 900px) and (prefers-reduced-motion: no-preference)");
+// Each beat plays its steps on a timer once it settles, instead of following the scroll position.
+const stepDelays = [450, 1150];
 let frame = 0;
+let timers = [];
+
+function playSteps() {
+  timers.forEach(clearTimeout);
+  stage.dataset.step = 0;
+  timers = stepDelays.map((delay, index) => setTimeout(() => (stage.dataset.step = index + 1), delay));
+}
 
 function updateStage() {
   frame = 0;
   const focus = innerHeight * 0.52;
   const next = chapters.findIndex((chapter) => chapter.getBoundingClientRect().bottom > focus);
   const index = next < 0 ? chapters.length - 1 : next;
-  const rect = chapters[index].getBoundingClientRect();
-  const progress = (focus - rect.top) / rect.height;
-  stage.dataset.beat = index + 1;
+  const beat = String(index + 1);
+  if (stage.dataset.beat === beat) return;
+  stage.dataset.beat = beat;
   railLinks.forEach((link, linkIndex) => {
     if (linkIndex === index) link.setAttribute("aria-current", "step");
     else link.removeAttribute("aria-current");
   });
-  stage.dataset.step = progress < 0.29 ? 0 : progress < 0.61 ? 1 : 2;
+  playSteps();
 }
 
 function scheduleStage() {
@@ -25,6 +34,10 @@ function scheduleStage() {
 
 function syncMotion() {
   document.documentElement.classList.toggle("motion-ready", motion.matches);
+  if (!motion.matches) {
+    timers.forEach(clearTimeout);
+    delete stage.dataset.beat;
+  }
   scheduleStage();
 }
 
