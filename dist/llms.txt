@@ -4,6 +4,9 @@
 
 ## Why build here
 
+For an app that people use with their agents, atproto is the least-work path to the things you would otherwise build yourself:
+
+- Sign-in is built in. People sign in with their existing Atmosphere account through atproto OAuth. You don't run a password or account system.
 - The person owns their data. Records live in their own repository on their PDS (Personal Data Server), not in the app's database, so they can switch apps without losing anything.
 - One identity across apps. A single DID (decentralized identifier) and handle sign in to every app here.
 - Typed records that any app can read. Each record type is defined by a Lexicon, so apps compose: TabHoard writes `buzz.bookhive.book` records when you save a book, and Collective reads the same records for a book club.
@@ -19,7 +22,9 @@
 
 ## Building an app? Reuse Lexicons first
 
-Before you publish a new Lexicon, look for one that already fits. Check the community Lexicons at https://lexicon.community, search https://lexicon.garden, and look at what the apps in [this library](/apps.md) already use. Reusing a record type means other apps can read your users' data, and your app can read theirs.
+Before you publish a new Lexicon, look for one that already fits. Check the community Lexicons at https://lexicon.community, and look at what the apps in [this library](/apps.md) already use. Use Lexicon Garden (MCP https://lexicon.garden/mcp, and https://lexicon.garden/llms.txt) to find lexicons that are already in use before you create one. The MCP is read-only. Reusing a record type means other apps can read your users' data, and your app can read theirs.
+
+To find existing atproto apps beyond this library, check atstore at https://atstore.fyi, an open directory of apps and tools on AT Protocol. An existing app may already do the job, or already write records your app can read.
 
 ## Find an app
 
@@ -39,6 +44,8 @@ Connect to https://agentapps.at/mcp. Start with list_publisher_listings for the 
 
 - [Agent App Kit](https://github.com/bluesky-social/agent-app-kit): Start by identifying the task, whose identity acts, and who may read and write the data.
 - [Kit publishing guide](https://github.com/bluesky-social/agent-app-kit/blob/main/guides/discovery.md): Prepare an app landing URL and publish a public app profile.
+- [Kit llms.txt](https://github.com/bluesky-social/agent-app-kit/blob/main/llms.txt): The kit's agent entry point: why build on atproto, what to check before you build, and where to start.
+- [Suggested patterns and open questions](https://github.com/bluesky-social/agent-app-kit/blob/main/guides/patterns.md): Patterns we suggest but haven't standardized, such as a norms file for each Space.
 
 ## Understand agent apps
 
