@@ -1,0 +1,12 @@
+{
+  "client_id": "https://agentapps.at/atmosphere-mcp/client-metadata.json",
+  "client_name": "Atmosphere MCP",
+  "client_uri": "https://agentapps.at/atmosphere-mcp",
+  "application_type": "native",
+  "grant_types": ["authorization_code", "refresh_token"],
+  "response_types": ["code"],
+  "redirect_uris": ["http://127.0.0.1/callback"],
+  "scope": "atproto space:social.crate.projects.boardSpace?authority=*&collection=social.crate.projects.event&action=read&action=create rpc:*?aud=did:web:project.crate.social%23crate_projects",
+  "token_endpoint_auth_method": "none",
+  "dpop_bound_access_tokens": true
+}

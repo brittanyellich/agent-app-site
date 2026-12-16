@@ -73,3 +73,24 @@ test("security headers match dist/_headers and are added to worker responses", a
   const response = await worker.fetch(new Request("https://agentapps.at/api/nope"), {});
   for (const [name, value] of Object.entries(SECURITY_HEADERS)) assert.equal(response.headers.get(name), value);
 });
+
+test("Atmosphere MCP client metadata is a public native client that ships in every build", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const meta = JSON.parse(await readFile(new URL("../dist/atmosphere-mcp/client-metadata.json", import.meta.url), "utf8"));
+  assert.deepEqual(meta, {
+    client_id: "https://agentapps.at/atmosphere-mcp/client-metadata.json",
+    client_name: "Atmosphere MCP",
+    client_uri: "https://agentapps.at/atmosphere-mcp",
+    application_type: "native",
+    grant_types: ["authorization_code", "refresh_token"],
+    response_types: ["code"],
+    redirect_uris: ["http://127.0.0.1/callback"],
+    scope: "atproto space:social.crate.projects.boardSpace?authority=*&collection=social.crate.projects.event&action=read&action=create rpc:*?aud=did:web:project.crate.social%23crate_projects",
+    token_endpoint_auth_method: "none",
+    dpop_bound_access_tokens: true,
+  });
+  const ignored = (await readFile(new URL("../dist/.assetsignore", import.meta.url), "utf8")).split("\n").map((rule) => rule.trim());
+  assert.ok(!ignored.some((rule) => rule && "/atmosphere-mcp/client-metadata.json".startsWith(rule.replace(/\*$/, ""))));
+  const headers = await readFile(new URL("../dist/_headers", import.meta.url), "utf8");
+  assert.match(headers, /^\/atmosphere-mcp\/client-metadata\.json\n  Content-Type: application\/json\n  Cache-Control: public, max-age=300\n/m);
+});
