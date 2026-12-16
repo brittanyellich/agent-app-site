@@ -44,6 +44,25 @@ header nav a{font-size:.9rem;text-decoration:none;font-weight:650}
 .chapter{scroll-margin-top:4rem}
 .chapter h2{font-size:clamp(2rem,4vw,3.1rem)}
 .story-rail{display:none}
+/* Narrow screens get the static story: tighter spacing, chat-style transcripts. */
+@media(max-width:899px){
+  .story-hero{min-height:0;padding-block:clamp(2.5rem,9vw,4rem) clamp(2rem,8vw,3rem)}
+  .narrative{padding:0 0 2.5rem}
+  .chapter{padding:clamp(2rem,8vw,2.75rem) 0;scroll-margin-top:5.5rem}
+  .chapter h2{font-size:clamp(1.75rem,8vw,2.4rem)}
+  .chapter p{font-size:1.05rem}
+  .transcript{display:grid;gap:.6rem;margin-top:1.25rem}
+  .transcript p{margin:0;width:fit-content;max-width:88%;padding:.6rem .85rem;border-radius:1rem;background:var(--surface);border:1px solid var(--line);font-size:1rem;color:var(--text)}
+  .transcript .me{justify-self:end;background:var(--inset)}
+  .transcript .note{padding:0 .85rem;background:none;border:0;font:.85rem ui-monospace,monospace;color:var(--muted)}
+  .transcript strong{font-size:.8rem;color:var(--muted)}
+  .static-shot{gap:.75rem}
+  .static-shot img{width:calc(50% - .375rem);max-width:16rem}
+  .tabhoard-shot img{width:min(80%,19rem)}
+  .static-account{margin-top:1rem}
+  .try-actions{margin-top:1.25rem}
+  .try-actions .button{flex:1 1 12rem;text-align:center}
+}
 @media(min-width:900px) and (prefers-reduced-motion:no-preference){
   .motion-ready .narrative{width:min(77.5rem,calc(100% - 6rem));grid-template-columns:minmax(0,.74fr) minmax(0,1.26fr);gap:clamp(1.75rem,5vw,4.5rem)}
   .motion-ready .stage{top:4rem;height:calc(100svh - 4rem)}
@@ -228,7 +247,7 @@ button.small{padding:.4rem .9rem;font-size:.9rem}.admin-notice{margin:0;padding:
 .app-section h2{font-size:1.4rem;margin:0 0 .75rem}.app-section p{max-width:65ch}.app-shots{display:flex;gap:1rem;overflow-x:auto;padding-bottom:.75rem;scroll-snap-type:x mandatory;list-style:none;margin:0;padding-left:0}.app-shots li{flex:0 0 min(80%,26rem);scroll-snap-align:start;margin:0}.app-shots img{width:100%;height:auto;border-radius:.9rem;border:1px solid var(--line);display:block}.app-shots figcaption{font-size:.85rem;color:var(--muted);margin-top:.4rem}
 .app-connect{display:grid;gap:.5rem;padding:1.15rem 1.25rem;background:var(--surface);border:1px solid var(--line);border-radius:1rem}.app-connect code{font:.95rem ui-monospace,monospace;overflow-wrap:anywhere;padding:.5rem .7rem;background:var(--bg);border-radius:.5rem}.app-links{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:.6rem 1.25rem}
 @media(max-width:46rem){.app-hero{grid-template-columns:1fr}.app-hero-cover{order:-1}}
-.app-detail article:not([hidden]){display:grid;gap:2.5rem}.app-connect button{justify-self:start}.app-connect p{margin:0}
+.app-detail article:not([hidden]){display:grid;gap:2.5rem}.app-detail>*,.app-detail article>*,.app-section{min-width:0}.app-connect button{justify-self:start}.app-connect p{margin:0}
 .library>h1{font-size:clamp(2.2rem,5vw,3.4rem);margin-bottom:.4rem}.grid h2{font-size:1.4rem;margin-bottom:.5rem}.grid .prompt{font-size:.95rem}.grid p{font-size:1rem}.search button{padding:.6rem 1rem}
 .app-title h1{font-size:clamp(1.8rem,4vw,2.5rem)}.app-title img{width:3.25rem;height:3.25rem}.app-summary{font-size:1.05rem}.app-section h2{font-size:1.2rem}.app-cta a.button{padding:.65rem 1.15rem;font-size:1rem;border-radius:.7rem}.app-cta a.button.secondary{font-size:.95rem;padding:.65rem 1rem}.app-meta a{text-decoration:none}.app-meta a:hover{text-decoration:underline}
 .nav-publish{padding:.35rem .75rem;border-radius:.6rem;background:var(--accent);color:var(--on-accent)!important;text-decoration:none}
