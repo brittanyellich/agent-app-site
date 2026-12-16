@@ -14,7 +14,8 @@ test("the library explains statuses, per-app records, auth, Spaces and tools", (
   assert.match(library, /\[TabHoard\][^\n]*\n  - Records: Writes `network\.cosmik\.card`[\s\S]*?  - Auth: OAuth on the person's own account[\s\S]*?  - Spaces: No[\s\S]*?  - Tools: `save_url`, `save_book`, `list_saves`/);
   assert.match(library, /\[Collective\][\s\S]*?Note: There's no MCP endpoint yet/);
   assert.match(library, /\[Mystery\][^\n]*\n  - Records, auth and tools: unknown/);
-  assert.match(library, /## Live, not yet listed\n\n- Crate Projects[^\n]*`https:\/\/project\.crate\.social\/mcp`[\s\S]*?`read_board`/);
+  assert.doesNotMatch(library, /Live, not yet listed/);
+  assert.match(libraryMarkdown([{ name: "Projects", slug: "projects", status: "Pilot", description: "Board.", setupUrl: "https://project.crate.social/" }]), /\[Projects\][\s\S]*?`projects:board`[\s\S]*?`read_board`/);
 });
 
 test("app pages carry the same details for agents", () => {

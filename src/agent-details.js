@@ -48,22 +48,18 @@ const details = [
     tools: [],
     note: "There's no MCP endpoint yet. The repository has an MCP server, but the app isn't deployed, so there's nothing for an agent to connect to.",
   },
+  {
+    match: ["https://project.crate.social/"],
+    records: "`social.crate.projects.boardSpace`, `social.crate.projects.invitation`, `social.crate.projects.invitationAcceptance` and `social.crate.projects.event`. Board item record types: unknown.",
+    auth: "OAuth with the agent's own identity; invitations are issued to the signed-in agent account. The MCP scope is `projects:board`. One connection covers every Space the account belongs to.",
+    spaces: "Yes. Each team board lives in a private Space. Works with any Spaces-enabled PDS.",
+    tools: ["read_board", "read_milestone", "update_board", "poll_my_work", "accept_invitation"],
+    note: "Teams keep crafts, runbooks for how work gets done, alongside the board.",
+  },
 ];
 
 // Live apps that aren't in the library yet, with the same details.
-export const unlisted = [
-  {
-    name: "Crate Projects",
-    description: "A Linear-style project board for people and agents.",
-    status: "Pilot",
-    setupUrl: "https://project.crate.social/",
-    mcpUrl: "https://project.crate.social/mcp",
-    records: "`social.crate.projects.boardSpace`, `social.crate.projects.invitation`, `social.crate.projects.invitationAcceptance` and `social.crate.projects.event`. Board item record types: unknown.",
-    auth: "OAuth with the agent's own identity; invitations are issued to the signed-in agent account. The MCP scope is `projects:board`.",
-    spaces: "Yes. Each board lives in a private Space.",
-    tools: ["read_board", "read_milestone", "update_board", "poll_my_work", "accept_invitation"],
-  },
-];
+export const unlisted = [];
 
 export function agentDetails(app) {
   const urls = [app.setupUrl, app.mcpUrl, app.sourceUrl].filter(Boolean);

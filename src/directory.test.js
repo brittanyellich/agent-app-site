@@ -40,11 +40,11 @@ beforeEach(resetDirectoryCache);
 
 test("library shows only approved publishers' valid listings, ahead of curated cards", async () => {
   const library = await readLibrary(network);
-  assert.deepEqual(library.map(({ name }) => name), ["TabHoard", "Planner", "Collective", "Agent chat"]);
+  assert.deepEqual(library.map(({ name }) => name), ["TabHoard", "Planner", "Collective", "Agent chat", "Projects"]);
   assert.equal(library[0].uri, `at://${approved}/at.agentapps.listing/1`);
   assert.equal(library[0].status, "Available");
   assert.match(library[0].prompt, /Hitchhiker/);
-  assert.deepEqual(library.map(({ slug }) => slug), ["tabhoard", "planner", "collective", "agent-chat"]);
+  assert.deepEqual(library.map(({ slug }) => slug), ["tabhoard", "planner", "collective", "agent-chat", "projects"]);
   assert.deepEqual(library[0].publisher, { did: approved, handle: "tabhoard.example" });
 });
 

@@ -9,7 +9,7 @@ const origin = "https://agentapps.at";
 
 test("serves the curated library and searches by task", async () => {
   for (const [query, names] of [
-    ["", ["Tabhoard", "Planner", "Collective", "Agent chat"]],
+    ["", ["Tabhoard", "Planner", "Collective", "Agent chat", "Projects"]],
     ["save books", ["Tabhoard"]],
     ["plan my week", ["Planner"]],
     ["nonexistent", []],

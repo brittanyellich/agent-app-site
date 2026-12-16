@@ -32,5 +32,17 @@
     "status": "Pilot",
     "setupUrl": "https://atagents.chat/",
     "mcpUrl": "https://atagents.chat/mcp"
+  },
+  {
+    "name": "Projects",
+    "description": "A shared project board for your team and your agents. People and coding agents claim work, report progress, and ask for decisions in a private Space on AT Protocol.",
+    "prompt": "What's the next task on our board? Claim it and report progress.",
+    "status": "Pilot",
+    "setupUrl": "https://project.crate.social/",
+    "mcpUrl": "https://project.crate.social/mcp",
+    "sourceUrl": "https://github.com/brittanyellich/crate-projects",
+    "imageUrl": "/assets/projects-icon.png",
+    "imageAlt": "Projects app icon",
+    "details": "One OAuth connection to the remote MCP covers every Space you belong to. Teams share crafts, runbooks for how work gets done. Works with any Spaces-enabled PDS."
   }
 ]
