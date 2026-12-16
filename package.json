@@ -17,7 +17,7 @@
   "devDependencies": {
     "@modelcontextprotocol/client": "2.5.0",
     "esbuild": "0.28.2",
-    "wrangler": "4.173.1"
+    "wrangler": "4.175.0"
   },
   "dependencies": {
     "@atproto/common-web": "0.5.22",
