@@ -107,6 +107,17 @@ header nav a{font-size:.9rem;text-decoration:none;font-weight:650}
   .motion-ready .stage-art>div{transition:opacity .45s ease-out,translate .7s cubic-bezier(.22,1,.36,1),scale .7s cubic-bezier(.22,1,.36,1)}
   .motion-ready .stage-art .book-cover{transition:opacity .45s ease-out,left .8s cubic-bezier(.22,1,.36,1),top .8s cubic-bezier(.22,1,.36,1),scale .8s cubic-bezier(.22,1,.36,1),translate .8s cubic-bezier(.22,1,.36,1)}
 }
+/* Idle motion: a slow sway and float while the page is still. story.js sets .is-idle. */
+@media(prefers-reduced-motion:no-preference){
+  .is-idle .ecosystem-links a{animation:idle-float 4.8s ease-in-out infinite;will-change:transform}
+  .is-idle .ecosystem-links a:nth-child(3n+1){animation-delay:-1.6s}
+  .is-idle .ecosystem-links a:nth-child(3n+2){animation-delay:-3.2s;animation-duration:5.4s}
+  .is-idle.motion-ready .stage-art :is(.speaker,.ecosystem-app .agent){transform-origin:50% 100%;animation:idle-sway 3.6s ease-in-out infinite}
+  .is-idle.motion-ready .stage-art .speaker.sam,.is-idle.motion-ready .stage-art .speaker.agent{animation-delay:-1.8s}
+  .is-idle.motion-ready .stage-art :is(.book-cover,.try-art){animation:idle-float 5s ease-in-out infinite}
+  @keyframes idle-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  @keyframes idle-sway{0%,100%{rotate:0deg}50%{rotate:1.6deg}}
+}
 /* Characters hop in with squash and stretch; bubbles pop from their tail. */
 @media(min-width:900px) and (prefers-reduced-motion:no-preference){
   .motion-ready .stage-art .portrait{transform-origin:50% 100%}
