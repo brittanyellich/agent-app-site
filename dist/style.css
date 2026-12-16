@@ -107,6 +107,23 @@ header nav a{font-size:.9rem;text-decoration:none;font-weight:650}
   .motion-ready .stage-art>div{transition:opacity .45s ease-out,translate .7s cubic-bezier(.22,1,.36,1),scale .7s cubic-bezier(.22,1,.36,1)}
   .motion-ready .stage-art .book-cover{transition:opacity .45s ease-out,left .8s cubic-bezier(.22,1,.36,1),top .8s cubic-bezier(.22,1,.36,1),scale .8s cubic-bezier(.22,1,.36,1),translate .8s cubic-bezier(.22,1,.36,1)}
 }
+/* Characters hop in with squash and stretch; bubbles pop from their tail. */
+@media(min-width:900px) and (prefers-reduced-motion:no-preference){
+  .motion-ready .stage-art .portrait{transform-origin:50% 100%}
+  .motion-ready :is(.stage[data-beat="1"] .speaker:is(.riley,.sam),.stage[data-beat="2"] .speaker:is(.riley,.agent),.stage[data-beat="3"] .speaker.riley,.stage[data-beat="4"] .ecosystem-app,.stage[data-beat="6"] .speaker:is(.riley,.agent)) .portrait{animation:character-hop .75s cubic-bezier(.3,.7,.4,1) both}
+  .motion-ready .stage[data-beat="1"] .speaker.sam .portrait,.motion-ready .stage[data-beat="2"] .speaker.agent .portrait{animation-delay:.12s}
+  @keyframes character-hop{
+    0%{opacity:0;translate:0 18%;scale:1.12 .7}
+    35%{opacity:1;translate:0 -9%;scale:.9 1.14}
+    60%{translate:0 0;scale:1.1 .88}
+    80%{scale:.97 1.04}
+    100%{opacity:1;translate:0 0;scale:1 1}
+  }
+  .motion-ready .stage-art .speech{transform-origin:20% 100%}
+  .motion-ready .stage-art :is(.recommend,.confirm){transform-origin:80% 100%}
+  .motion-ready :is(.stage[data-beat="1"] .recommend,.stage[data-beat="1"]:not([data-step="0"]) .response,.stage[data-beat="2"] .ask,.stage[data-beat="2"][data-step="2"] .confirm){animation:bubble-pop .5s cubic-bezier(.34,1.56,.64,1) both}
+  @keyframes bubble-pop{0%{scale:.6 .5}60%{scale:1.04 1.06}100%{scale:1}}
+}
 .stage-art{height:auto;min-height:0;aspect-ratio:8/7;max-width:min(40rem,calc((100svh - 6rem) * 8 / 7));border-radius:1.75rem;box-shadow:0 10px 30px #1e1b4b12;container-type:inline-size}
 .stage-art .speech{font-size:clamp(.82rem,3.25cqw,1.15rem);line-height:1.35;background-image:none;border:2px solid #1e1b4b;border-radius:1rem;padding:.65em .85em;max-width:75%}
 .stage-art .recommend{top:12%;right:12%;background:#fdf5e8}
