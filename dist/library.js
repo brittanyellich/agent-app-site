@@ -73,20 +73,48 @@ form.addEventListener("submit", (event) => {
 });
 search();
 
-const copyButton = document.querySelector("#copy-mcp");
-const mcpUrl = document.querySelector("#library-mcp-url");
+const connectDialog = document.querySelector("#connect-dialog");
+const connectOpen = document.querySelector("#connect-open");
 const copyStatus = document.querySelector("#copy-mcp-status");
 
-if (copyButton && navigator.clipboard?.writeText) {
-  copyButton.hidden = false;
-  copyButton.addEventListener("click", async () => {
+if (connectDialog?.showModal) {
+  document.querySelector("#connect-fallback").hidden = true;
+  connectOpen.hidden = false;
+  connectOpen.addEventListener("click", () => {
+    copyStatus.textContent = "";
+    connectDialog.showModal();
+  });
+  document.querySelector("#connect-close").addEventListener("click", () => connectDialog.close());
+  connectDialog.addEventListener("click", (event) => {
+    if (event.target === connectDialog) connectDialog.close();
+  });
+  connectDialog.addEventListener("close", () => connectOpen.focus());
+  connectDialog.addEventListener("keydown", (event) => {
+    if (event.key !== "Tab") return;
+    const stops = [...connectDialog.querySelectorAll("button, input, a[href]")];
+    const index = stops.indexOf(document.activeElement);
+    const edge = event.shiftKey ? index <= 0 : index === stops.length - 1;
+    if (!edge) return;
+    event.preventDefault();
+    stops.at(event.shiftKey ? -1 : 0).focus();
+  });
+
+}
+
+for (const button of document.querySelectorAll("[data-copy]")) {
+  const field = document.getElementById(button.dataset.copy);
+  const label = document.querySelector(`label[for="${field.id}"]`).textContent;
+  button.setAttribute("aria-label", `Copy ${label}`);
+  button.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(mcpUrl.value);
-      copyStatus.textContent = "MCP URL copied.";
+      await navigator.clipboard.writeText(field.value);
+      copyStatus.textContent = `Copied: ${field.value}`;
+      button.textContent = "Copied";
+      setTimeout(() => (button.textContent = "Copy"), 1500);
     } catch {
-      mcpUrl.focus();
-      mcpUrl.select();
-      copyStatus.textContent = "Copy the selected URL.";
+      field.focus();
+      field.select();
+      copyStatus.textContent = "Press Ctrl+C or ⌘C to copy the selected text.";
     }
   });
 }

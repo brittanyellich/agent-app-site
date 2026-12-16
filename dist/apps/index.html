@@ -3,10 +3,17 @@
 </head><body>
 <header><a class="brand" href="/"><img src="/assets/agent-apps.png" alt="" width="30" height="30">Agent Apps</a><nav aria-label="Main"><a href="/about/">About</a><a href="/apps/" aria-current="page">App library</a><a href="/llms.txt">For agents</a><a href="/apps/manage/" class="nav-publish">Publish an app</a></nav></header>
 <main class="wrap library"><h1>App library</h1><p>Find an app by what you want to do. Built one? <a href="/apps/manage/">Sign in to publish it</a>.</p>
-<details class="library-connect">
-  <summary>Connect your agent</summary>
-  <p>Add this URL as a remote MCP server in your agent. Then ask it to “find an app that saves books.”</p>
+<div class="library-connect">
+  <button type="button" id="connect-open" class="secondary" aria-haspopup="dialog" hidden>Connect your agent</button>
+  <p id="connect-fallback">Connect your agent: add <code>https://agentapps.at/mcp</code> as a remote MCP server.</p>
+</div>
+<dialog id="connect-dialog" class="connect-dialog" aria-labelledby="connect-title" aria-describedby="connect-intro">
+  <div class="connect-head"><h2 id="connect-title">Connect your agent</h2><button type="button" class="connect-close" id="connect-close" aria-label="Close">×</button></div>
+  <p id="connect-intro">Add this URL as a remote MCP server in your agent.</p>
   <label for="library-mcp-url">MCP server URL</label>
-  <div class="copy-mcp"><input id="library-mcp-url" type="url" value="https://agentapps.at/mcp" readonly><button id="copy-mcp" type="button" hidden>Copy URL</button></div>
+  <div class="copy-row"><input id="library-mcp-url" type="url" value="https://agentapps.at/mcp" readonly><button type="button" data-copy="library-mcp-url" autofocus>Copy</button></div>
+  <label for="library-prompt">Then ask it</label>
+  <div class="copy-row"><input id="library-prompt" type="text" value="Find an app that saves books." readonly><button type="button" data-copy="library-prompt">Copy</button></div>
   <p id="copy-mcp-status" class="status" role="status"></p>
-</details><label for="query">Search apps</label><form class="search"><input type="search" id="query" name="q" placeholder="Save books or plan my week"><button>Search</button></form><p id="status" class="status" role="status"></p><div id="results" class="grid"></div><noscript><p><a href="/apps.md">Browse the library as Markdown</a></p></noscript></main><footer class="wrap"><a href="/apps.md">Read as Markdown</a><a href="https://github.com/bluesky-social/agent-app-kit">Build an app</a></footer></body></html>
+  <p class="connect-more">No MCP support? Point your agent at <a href="/llms.txt">/llms.txt</a> instead.</p>
+</dialog><label for="query">Search apps</label><form class="search"><input type="search" id="query" name="q" placeholder="Save books or plan my week"><button>Search</button></form><p id="status" class="status" role="status"></p><div id="results" class="grid"></div><noscript><p><a href="/apps.md">Browse the library as Markdown</a></p></noscript></main><footer class="wrap"><a href="/apps.md">Read as Markdown</a><a href="https://github.com/bluesky-social/agent-app-kit">Build an app</a></footer></body></html>
