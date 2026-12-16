@@ -3,3 +3,6 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
+/atmosphere-mcp/client-metadata.json
+  Content-Type: application/json
+  Cache-Control: public, max-age=300
