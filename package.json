@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
-    "check": "node --check dist/story.js && node --check dist/library.js && node --check dist/apps/app/app.js && node --check dist/about/layers.js && node --check dist/apps/manage/editor.js && node --test",
+    "check": "node --check dist/nav.js && node --check dist/story.js && node --check dist/library.js && node --check dist/apps/app/app.js && node --check dist/about/layers.js && node --check dist/apps/manage/editor.js && node --test",
     "deploy:check": "wrangler deploy --dry-run",
     "deploy": "wrangler deploy",
     "deploy:publisher": "node scripts/publisher-release.mjs deploy",
