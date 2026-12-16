@@ -2,9 +2,16 @@ import { handleMcp } from "./mcp.js";
 import { findApp, readLibrary, searchApps } from "./search.js";
 import { appMarkdown, libraryMarkdown, llmsText, renderAppPage } from "./pages.js";
 import { readPublisherQueue } from "./directory.js";
+import { withSecurityHeaders } from "./security-headers.js";
 
 export default {
   async fetch(request, env) {
+    return withSecurityHeaders(await route(request, env));
+  },
+};
+
+async function route(request, env) {
+  {
     const url = new URL(request.url);
     if (url.pathname === "/mcp" || url.pathname === "/mcp/") {
       return handleMcp(request, url, env?.PUBLISHER_PREVIEW === "true", env?.PUBLISHER_RELEASE === "true");
@@ -54,5 +61,5 @@ export default {
     }
     const query = url.searchParams.get("q") ?? "";
     return Response.json({ apps: await searchApps(query) });
-  },
-};
+  }
+}

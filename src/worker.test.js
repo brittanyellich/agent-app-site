@@ -62,3 +62,14 @@ test("serves the live library as Markdown for agents", async () => {
   assert.equal((await worker.fetch(new Request(origin + "/apps/nope.md"), env)).status, 404);
   assert.equal((await worker.fetch(new Request(origin + "/apps/nope/"), env)).status, 404);
 });
+
+test("security headers match dist/_headers and are added to worker responses", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { SECURITY_HEADERS } = await import("./security-headers.js");
+  const file = await readFile(new URL("../dist/_headers", import.meta.url), "utf8");
+  for (const [name, value] of Object.entries(SECURITY_HEADERS)) assert.ok(file.includes(`  ${name}: ${value}\n`), name);
+  assert.doesNotMatch(SECURITY_HEADERS["Content-Security-Policy"], /unsafe-/);
+  const { default: worker } = await import("./worker.js");
+  const response = await worker.fetch(new Request("https://agentapps.at/api/nope"), {});
+  for (const [name, value] of Object.entries(SECURITY_HEADERS)) assert.equal(response.headers.get(name), value);
+});
