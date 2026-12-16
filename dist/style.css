@@ -118,11 +118,16 @@ header nav a{font-size:.9rem;text-decoration:none;font-weight:650}
   @keyframes idle-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
   @keyframes idle-sway{0%,100%{rotate:0deg}50%{rotate:1.6deg}}
 }
+/* Sam and the agent share a spot: the one leaving fades out before the other arrives, so their names never overlap. */
+@media(min-width:900px) and (prefers-reduced-motion:no-preference){
+  .motion-ready .stage-art>:is(.sam,.agent){transition:opacity .18s ease-in,translate .7s cubic-bezier(.22,1,.36,1),scale .7s cubic-bezier(.22,1,.36,1)}
+  .motion-ready :is(.stage[data-beat="1"] .sam,.stage[data-beat="2"] .agent,.stage[data-beat="6"] .agent){transition-delay:.2s}
+}
 /* Characters hop in with squash and stretch; bubbles pop from their tail. */
 @media(min-width:900px) and (prefers-reduced-motion:no-preference){
   .motion-ready .stage-art .portrait{transform-origin:50% 100%}
   .motion-ready :is(.stage[data-beat="1"] .speaker:is(.riley,.sam),.stage[data-beat="2"] .speaker:is(.riley,.agent),.stage[data-beat="3"] .speaker.riley,.stage[data-beat="4"] .ecosystem-app,.stage[data-beat="6"] .speaker:is(.riley,.agent)) .portrait{animation:character-hop .75s cubic-bezier(.3,.7,.4,1) both}
-  .motion-ready .stage[data-beat="1"] .speaker.sam .portrait,.motion-ready .stage[data-beat="2"] .speaker.agent .portrait{animation-delay:.12s}
+  .motion-ready .stage[data-beat="1"] .speaker.sam .portrait,.motion-ready .stage[data-beat="2"] .speaker.agent .portrait{animation-delay:.2s}
   @keyframes character-hop{
     0%{opacity:0;translate:0 18%;scale:1.12 .7}
     35%{opacity:1;translate:0 -9%;scale:.9 1.14}
