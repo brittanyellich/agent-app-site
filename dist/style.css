@@ -99,6 +99,14 @@ header nav a{font-size:.9rem;text-decoration:none;font-weight:650}
   .motion-ready .chapter{padding-top:5rem}
 }
 @media(max-height:600px){.motion-ready .story-rail{visibility:hidden}}
+/* Scrolling settles on a chapter; the stage then eases into that beat. */
+@media(min-width:900px) and (prefers-reduced-motion:no-preference){
+  html.motion-ready{scroll-snap-type:y mandatory}
+  .motion-ready body>footer{scroll-snap-align:end}
+  .motion-ready :is(.story-hero,.chapter){scroll-snap-align:start;scroll-margin-top:4rem}
+  .motion-ready .stage-art>div{transition:opacity .45s ease-out,translate .7s cubic-bezier(.22,1,.36,1),scale .7s cubic-bezier(.22,1,.36,1)}
+  .motion-ready .stage-art .book-cover{transition:opacity .45s ease-out,left .8s cubic-bezier(.22,1,.36,1),top .8s cubic-bezier(.22,1,.36,1),scale .8s cubic-bezier(.22,1,.36,1),translate .8s cubic-bezier(.22,1,.36,1)}
+}
 .stage-art{height:auto;min-height:0;aspect-ratio:8/7;max-width:min(40rem,calc((100svh - 6rem) * 8 / 7));border-radius:1.75rem;box-shadow:0 10px 30px #1e1b4b12;container-type:inline-size}
 .stage-art .speech{font-size:clamp(.82rem,3.25cqw,1.15rem);line-height:1.35;background-image:none;border:2px solid #1e1b4b;border-radius:1rem;padding:.65em .85em;max-width:75%}
 .stage-art .recommend{top:12%;right:12%;background:#fdf5e8}
