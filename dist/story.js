@@ -4,8 +4,11 @@ const stage = document.querySelector(".stage");
 const motion = matchMedia("(min-width: 900px) and (prefers-reduced-motion: no-preference)");
 // Each beat plays its steps on a timer once it settles, instead of following the scroll position.
 const stepDelays = [450, 1150];
+const calm = matchMedia("(prefers-reduced-motion: no-preference)");
+const idleDelay = 1500;
 let frame = 0;
 let timers = [];
+let idleTimer = 0;
 
 function playSteps() {
   timers.forEach(clearTimeout);
@@ -41,7 +44,24 @@ function syncMotion() {
   scheduleStage();
 }
 
+// Light looping motion once scrolling stops; off while scrolling, in hidden tabs, and for reduced motion.
+function setIdle(idle) {
+  document.documentElement.classList.toggle("is-idle", idle);
+}
+
+function waitForIdle() {
+  clearTimeout(idleTimer);
+  setIdle(false);
+  if (calm.matches && document.visibilityState === "visible") idleTimer = setTimeout(() => setIdle(true), idleDelay);
+}
+
 motion.addEventListener("change", syncMotion);
+calm.addEventListener("change", waitForIdle);
+document.addEventListener("visibilitychange", waitForIdle);
 addEventListener("resize", scheduleStage);
-addEventListener("scroll", scheduleStage, { passive: true });
+addEventListener("scroll", () => {
+  scheduleStage();
+  waitForIdle();
+}, { passive: true });
 syncMotion();
+waitForIdle();
