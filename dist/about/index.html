@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Understand the three layers of an agent app: the view, MCP, and the Atmosphere.">
+  <meta name="description" content="Understand the three layers of an agent app: the view, the instructions, and the Atmosphere.">
   <title>What makes an agent app? · Agent Apps</title>
   <link rel="stylesheet" href="/style.css"><script src="/nav.js" defer></script>
   <link rel="alternate" type="text/markdown" href="/about.md">
@@ -21,49 +21,56 @@
     <div class="about-intro">
       <p class="layer-eyebrow">How it fits together</p>
       <h1>What makes an agent app?</h1>
-      <p>Say “save this book” to your agent. Later, see it in your reading list. Three layers sit between those two moments. <span class="layer-instruction" hidden>Pick one to see what it does.</span></p>
+      <p>Say “save this book” to your agent, and it shows up in your reading list. Tell it what you thought of this week’s chapters, and your book club sees your notes. Three layers sit between what you say and where it shows up. <span class="layer-instruction" hidden>Pick one to see what it does.</span></p>
     </div>
     <div class="layer-explorer">
-      <div class="layer-controls" aria-label="Layers of an agent app" hidden>
-        <div class="layer-edge"><span>You</span><span>Top of the stack</span></div>
-        <button type="button" class="layer-choice" id="view-choice" aria-controls="view-layer" aria-pressed="false">
-          <span class="layer-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg></span>
-          <span><small>Layer 1</small><strong>The view</strong><span>Where you interact</span></span>
-        </button>
-        <p class="layer-connector">Your agent calls a tool</p>
-        <button type="button" class="layer-choice" id="mcp-choice" aria-controls="mcp-layer" aria-pressed="false">
-          <span class="layer-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7V3m6 4V3m-9 9V7h12v5a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3Zm6 3v3a3 3 0 0 1-3 3H7"/></svg></span>
-          <span><small>Layer 2</small><strong>MCP</strong><span>How your agent uses the app</span></span>
-        </button>
-        <p class="layer-connector">The tool writes a record to your account</p>
-        <button type="button" class="layer-choice" id="atmosphere-choice" aria-controls="atmosphere-layer" aria-pressed="false">
-          <span class="layer-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg></span>
-          <span><small>Layer 3</small><strong>The Atmosphere</strong><span>Where your data lives</span></span>
-        </button>
-        <div class="layer-edge"><span>Your data</span><span>Bottom of the stack</span></div>
+      <div class="layer-stack" hidden>
+        <p class="visually-hidden" id="layer-stack-summary">From top to bottom: the view, where you interact. Your agent works out what to do using the instructions. Then it writes a record to the Atmosphere, where your data lives.</p>
+        <div class="layer-edge" aria-hidden="true"><span>You</span><span>Top of the stack</span></div>
+        <div class="layer-controls" role="tablist" aria-orientation="vertical" aria-label="Layers of an agent app" aria-describedby="layer-stack-summary">
+          <button type="button" class="layer-choice" role="tab" id="view-choice" aria-controls="view-layer" aria-selected="true">
+            <span class="layer-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>
+            <span class="layer-text"><small>Layer 1</small><strong>The view</strong><span>Where you interact</span></span>
+          </button>
+          <p class="layer-connector" role="none" aria-hidden="true">Your agent works out what to do</p>
+          <button type="button" class="layer-choice layer-optional" role="tab" id="instructions-choice" aria-controls="instructions-layer" aria-selected="false" tabindex="-1">
+            <span class="layer-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h5"/></svg></span>
+            <span class="layer-text"><small>Layer 2</small><strong>The instructions</strong><span>How your agent knows what to do</span></span>
+            <span class="layer-tag">Optional extras</span>
+          </button>
+          <p class="layer-connector" role="none" aria-hidden="true">Your agent writes a record</p>
+          <button type="button" class="layer-choice" role="tab" id="atmosphere-choice" aria-controls="atmosphere-layer" aria-selected="false" tabindex="-1">
+            <span class="layer-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg></span>
+            <span class="layer-text"><small>Layer 3</small><strong>The Atmosphere</strong><span>Your account and the Spaces you share</span></span>
+          </button>
+        </div>
+        <div class="layer-edge" aria-hidden="true"><span>Your data</span><span>Bottom of the stack</span></div>
       </div>
       <div class="layer-details">
         <section class="layer-panel" id="view-layer" aria-labelledby="view-title">
           <p class="layer-eyebrow">Layer 1 of 3</p>
           <h2 id="view-title">The view</h2>
-          <p>The view is where you interact. It can be a terminal, a mobile app, a web app, or your agent itself.</p>
-          <ul><li>Any app that can read the same records can show them.</li><li>Your agent can be the only view you need.</li><li>Switching views doesn’t mean moving your data.</li></ul>
+          <p>The view is wherever you see your stuff. It can be a terminal, a mobile app, a web app, or the chat with your agent.</p>
+          <ul><li>Any app that reads the same records can show them.</li><li>Your agent can be the only view you need.</li><li>Switching views doesn’t mean moving your data.</li></ul>
         </section>
-        <section class="layer-panel" id="mcp-layer" aria-labelledby="mcp-title">
-          <p class="layer-eyebrow">Layer 2 of 3</p>
-          <h2 id="mcp-title">MCP</h2>
-          <p>Model Context Protocol is an open standard that connects your agent to the tools an app offers. It’s how your agent uses the app.</p>
-          <ul><li>An app describes its tools and what each one needs.</li><li>Your agent picks the right tool for what you asked.</li><li>You decide which apps your agent can use.</li></ul>
+        <section class="layer-panel" id="instructions-layer" aria-labelledby="instructions-title">
+          <p class="layer-eyebrow">Layer 2 of 3 <span class="layer-nojs-tag">· Optional extras</span></p>
+          <h2 id="instructions-title">The instructions</h2>
+          <p>An agent needs to know what the data means and how an app expects it to be used. Sometimes the lexicon is enough. Sometimes an app adds more help.</p>
+          <ul><li>A guide or skill explains how the records are meant to be used.</li><li>An MCP gives your agent ready-made tools, and enforces rules like “an admin approves the schedule.”</li><li>You choose which apps your agent can use, and approve access with your Atmosphere account.</li></ul>
         </section>
         <section class="layer-panel" id="atmosphere-layer" aria-labelledby="atmosphere-title">
           <p class="layer-eyebrow">Layer 3 of 3</p>
           <h2 id="atmosphere-title">The Atmosphere</h2>
-          <p>The Atmosphere is the network of apps built on <a href="https://atproto.com/">AT Protocol</a>. Your data lives in your own account, and apps read and write records there.</p>
-          <ul><li>Records follow shared schemas called lexicons.</li><li>Apps that know a lexicon can read compatible records they have access to.</li><li>Your records stay in your account when you change apps.</li></ul>
+          <p>The Atmosphere is a network of apps built on atproto. Your data lives in your own account, or in a Space you share with other people.</p>
+          <ul><li>Records use shared formats called lexicons, so any app that understands them can read them.</li><li>A Space keeps data private to the people (and agents) you invite.</li><li>Nobody has to build an integration between two apps that share a lexicon.</li></ul>
         </section>
       </div>
     </div>
-    <div class="about-actions"><a class="button" href="/apps/">Explore agent apps</a><a class="button secondary" href="https://github.com/brittanyellich/agent-app-kit">Build an agent app</a></div>
+    <div class="about-outro">
+      <p>Agent apps are an early experiment, and some of this is still changing. <a href="https://github.com/brittanyellich/agent-app-kit/blob/main/guides/patterns.md">Read more about where it’s headed.</a></p>
+      <div class="about-actions"><a class="button" href="/apps/">Explore agent apps</a><a class="button secondary" href="https://github.com/brittanyellich/agent-app-kit">Build an agent app</a></div>
+    </div>
   </main>
   <footer class="wrap"><a href="/about.md">Read as Markdown</a></footer>
 </body>

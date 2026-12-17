@@ -1,44 +1,68 @@
+// Without this script every layer is shown in full. With it, the stack becomes a vertical tab list.
 const explorer = document.querySelector(".layer-explorer");
-const controls = explorer.querySelector(".layer-controls");
+const stack = explorer.querySelector(".layer-stack");
 const details = explorer.querySelector(".layer-details");
-const buttons = Array.from(controls.querySelectorAll(".layer-choice"));
-const panels = buttons.map((button) => document.getElementById(button.getAttribute("aria-controls")));
-const desktop = matchMedia("(min-width: 800px)");
+const tabs = Array.from(stack.querySelectorAll('[role="tab"]'));
+const panels = tabs.map((tab) => document.getElementById(tab.getAttribute("aria-controls")));
 let selected = 0;
 
-for (const [index, panel] of panels.entries()) {
-  const navigation = document.createElement("nav");
-  navigation.className = "layer-navigation";
-  navigation.setAttribute("aria-label", "Adjacent layers");
-  for (const [offset, label] of [[-1, "Layer above"], [1, "Layer below"]]) {
-    const target = index + offset;
-    if (!buttons[target]) continue;
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = offset < 0 ? "previous-layer" : "next-layer";
-    button.textContent = label;
-    button.addEventListener("click", () => selectLayer(target, true));
-    navigation.append(button);
-  }
-  panel.append(navigation);
-}
+const navigation = document.createElement("div");
+navigation.className = "layer-navigation";
+const previous = document.createElement("button");
+const next = document.createElement("button");
+previous.type = next.type = "button";
+previous.className = "previous-layer";
+next.className = "next-layer";
+previous.textContent = "Layer above";
+next.textContent = "Layer below";
+navigation.append(previous, next);
+details.append(navigation);
 
-function selectLayer(index, moveFocus = false) {
+function selectLayer(index, focusTab = false) {
   selected = index;
-  for (const [position, panel] of panels.entries()) {
+  tabs.forEach((tab, position) => {
     const active = position === index;
-    const button = buttons[position];
-    button.setAttribute("aria-pressed", String(active));
-    panel.hidden = !active;
-    if (desktop.matches) details.append(panel);
-    else button.after(panel);
-  }
-  if (moveFocus) buttons[index].focus();
+    tab.setAttribute("aria-selected", String(active));
+    tab.tabIndex = active ? 0 : -1;
+    panels[position].hidden = !active;
+  });
+  previous.disabled = index === 0;
+  next.disabled = index === tabs.length - 1;
+  if (focusTab) tabs[index].focus();
 }
 
-buttons.forEach((button, index) => button.addEventListener("click", () => selectLayer(index)));
-desktop.addEventListener("change", () => selectLayer(selected));
+panels.forEach((panel, index) => {
+  panel.setAttribute("role", "tabpanel");
+  panel.setAttribute("aria-labelledby", tabs[index].id);
+  panel.tabIndex = 0;
+});
+
+tabs.forEach((tab, index) => {
+  tab.addEventListener("click", () => selectLayer(index));
+  tab.addEventListener("keydown", (event) => {
+    const last = tabs.length - 1;
+    const target = {
+      ArrowDown: Math.min(index + 1, last),
+      ArrowRight: Math.min(index + 1, last),
+      ArrowUp: Math.max(index - 1, 0),
+      ArrowLeft: Math.max(index - 1, 0),
+      Home: 0,
+      End: last,
+    }[event.key];
+    if (target === undefined) return;
+    event.preventDefault();
+    selectLayer(target, true);
+  });
+});
+
+for (const [button, step] of [[previous, -1], [next, 1]]) {
+  button.addEventListener("click", () => {
+    selectLayer(selected + step);
+    if (button.disabled) (button === previous ? next : previous).focus();
+  });
+}
+
 selectLayer(0);
-controls.hidden = false;
+stack.hidden = false;
 document.querySelector(".layer-instruction").hidden = false;
 explorer.classList.add("is-interactive");
