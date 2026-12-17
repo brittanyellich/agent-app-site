@@ -13,7 +13,12 @@ export async function readLibrary(fetchJson = fetch) {
     const card = curated.find((item) => site(item.setupUrl) === site(app.setupUrl));
     const source = apps.find((item) => item.slug && item.listing?.uri === app.uri);
     const pinned = source ? { slug: source.slug } : {};
-    return { ...(card?.prompt && { prompt: card.prompt }), ...app, ...pinned };
+    return {
+      ...(card?.sourceUrl && card.setupUrl === app.setupUrl && { sourceUrl: card.sourceUrl }),
+      ...(card?.prompt && { prompt: card.prompt }),
+      ...app,
+      ...pinned,
+    };
   });
   return withSlugs([...merged, ...curated.filter((card) => !publishedSites.has(site(card.setupUrl)))]);
 }

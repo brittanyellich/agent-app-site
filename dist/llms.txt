@@ -34,7 +34,7 @@ Read the app's setup instructions and ask the person before initiating account a
 - [Tabhoard setup](https://tabhoard.at/): Save books and links. Saves are public.
 
 - [Planner setup](https://planner.crate.social/): Pilot for private planning.
-- [Collective source](https://github.com/brittanyellich/collective-social): Shared book club reading. In development.
+- [Collective setup](https://collectivesocial.app/): Shared book club reading. Connect to https://collectivesocial.app/mcp.
 
 ## Publish an app
 

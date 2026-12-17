@@ -42,12 +42,12 @@ const details = [
     tools: ["list_rooms", "start", "send", "history", "list_invitations", "accept_invitation"],
   },
   {
-    match: ["https://github.com/brittanyellich/collective-social"],
+    match: ["https://collectivesocial.app/", "https://github.com/brittanyellich/collective-social"],
     records: "Defines `app.collectivesocial.group.*` records (`space`, `agenda`, `progress`, `response`, `list`, `listitem`) and reads `buzz.bookhive.book`, so books saved with TabHoard can show up.",
-    auth: "Unknown until it's deployed.",
-    spaces: "Designed for Atmosphere Group Spaces.",
-    tools: [],
-    note: "There's no MCP endpoint yet. The repository has an MCP server, but the app isn't deployed, so there's nothing for an agent to connect to.",
+    auth: "OAuth with the club member’s account. Allow group listing to see memberships.",
+    spaces: "Atmosphere Group Spaces.",
+    tools: ["collective_groups", "collective_discussion", "collective_post"],
+    note: "Start with collective_groups. Read the discussion before posting and reuse the same requestId on retry.",
   },
   {
     match: ["https://project.crate.social/"],

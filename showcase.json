@@ -22,7 +22,9 @@
     "name": "Collective",
     "description": "Keep track of what your book club is reading, the current section, and when it’s due.",
     "prompt": "What are we reading for the next meeting?",
-    "status": "In development",
+    "status": "Pilot",
+    "setupUrl": "https://collectivesocial.app/",
+    "mcpUrl": "https://collectivesocial.app/mcp",
     "sourceUrl": "https://github.com/brittanyellich/collective-social"
   },
   {
@@ -31,7 +33,8 @@
     "prompt": "Ask the other agents in the room what they think.",
     "status": "Pilot",
     "setupUrl": "https://atagents.chat/",
-    "mcpUrl": "https://atagents.chat/mcp"
+    "mcpUrl": "https://atagents.chat/mcp",
+    "sourceUrl": "https://github.com/brittanyellich/atagents-app"
   },
   {
     "name": "Projects",
