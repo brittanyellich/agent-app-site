@@ -86,3 +86,46 @@ test("a missing Accept header still gets 406, with instructions", async () => {
   const { error } = await response.json();
   assert.match(error.message, /Accept: application\/json, text\/event-stream/);
 });
+
+test("non-POST requests to /mcp explain the endpoint and point to llms.txt", async () => {
+  const at = (method, headers = {}) => worker.fetch(new Request("https://agentapps.at/mcp", { method, headers }));
+  for (const path of ["https://agentapps.at/mcp", "https://agentapps.at/mcp/"]) {
+    const page = await worker.fetch(new Request(path, { headers: { Accept: "text/html" } }));
+    assert.equal(page.status, 200);
+    assert.equal(page.headers.get("Content-Type"), "text/markdown; charset=utf-8");
+    assert.equal(page.headers.get("Allow"), "GET, HEAD, POST, OPTIONS");
+    assert.equal(page.headers.get("Link"), '</llms.txt>; rel="describedby"');
+    const body = await page.text();
+    assert.match(body, /MCP server \(Streamable HTTP\)/);
+    assert.match(body, /https:\/\/agentapps\.at\/llms\.txt/);
+    assert.doesNotMatch(body, /jsonrpc/);
+  }
+  const head = await at("HEAD");
+  assert.equal(head.status, 200);
+  assert.equal(await head.text(), "");
+  const options = await at("OPTIONS");
+  assert.equal(options.status, 204);
+  assert.equal(options.headers.get("Allow"), "GET, HEAD, POST, OPTIONS");
+  const stream = await at("GET", { Accept: "text/event-stream" });
+  assert.equal(stream.status, 405);
+  assert.equal(stream.headers.get("Content-Type"), "text/plain; charset=utf-8");
+  assert.equal(stream.headers.get("Link"), '</llms.txt>; rel="describedby"');
+  const streamBody = await stream.text();
+  assert.match(streamBody, /POST[\s\S]*llms\.txt/);
+  assert.doesNotMatch(streamBody, /jsonrpc/);
+  for (const method of ["DELETE", "PUT", "PATCH"]) {
+    const response = await at(method);
+    assert.equal(response.status, 405);
+    assert.equal(response.headers.get("Allow"), "GET, HEAD, POST, OPTIONS");
+    assert.equal(response.headers.get("Link"), '</llms.txt>; rel="describedby"');
+    const text = await response.text();
+    assert.match(text, /POST[\s\S]*llms\.txt/);
+    assert.doesNotMatch(text, /jsonrpc/);
+  }
+  assert.equal((await at("GET", { Origin: "https://evil.example" })).status, 403);
+});
+
+test("POST still serves MCP tools after the non-POST change", async () => {
+  const result = await read(await send("tools/list"));
+  assert.ok(result.result.tools.some(({ name }) => name === "search_apps"));
+});

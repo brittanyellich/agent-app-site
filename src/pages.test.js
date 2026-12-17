@@ -21,3 +21,13 @@ test("the library explains statuses, per-app records, auth, Spaces and tools", (
 test("app pages carry the same details for agents", () => {
   assert.match(appMarkdown({ ...apps[0], uri: "at://did:plc:x/at.agentapps.listing/y" }), /## For agents\n\n- Records: Writes/);
 });
+
+test("llms.txt marks app summaries as generated and links an app's own llms.txt only when verified", async () => {
+  const { llmsLine, llmsText } = await import("./pages.js");
+  const app = { name: "TabHoard", slug: "tabhoard", status: "Available", description: "Save links.", setupUrl: "https://tabhoard.at/" };
+  assert.equal(llmsLine(app, { llmsUrl: "https://tabhoard.at/llms.txt" }), "- [TabHoard](/apps/tabhoard.md): Save links. (Available). The app's own llms.txt: https://tabhoard.at/llms.txt");
+  assert.equal(llmsLine(app, undefined), "- [TabHoard](/apps/tabhoard.md): Save links. (Available)");
+  const text = llmsText("## Find an app\n\n- [App library](/apps.md): old\n\n## Next\n", [app]);
+  assert.match(text, /summary Agent Apps generates[\s\S]*- \[TabHoard\]\(\/apps\/tabhoard\.md\): Save links\. \(Available\)\n\n## Next/);
+  assert.doesNotMatch(text, /own llms\.txt: http/);
+});
