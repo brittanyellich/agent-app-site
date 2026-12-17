@@ -7,10 +7,10 @@
 For an app that people use with their agents, atproto is the least-work path to the things you would otherwise build yourself:
 
 - Sign-in is built in. People sign in with their existing Atmosphere account through atproto OAuth. You don't run a password or account system.
-- The person owns their data. Records live in their own repository on their PDS (Personal Data Server), not in the app's database, so they can switch apps without losing anything.
+- The person owns their data. Public records live in the person’s repository on their Personal Data Server (PDS). Other apps can reuse them.
 - One identity across apps. A single DID (decentralized identifier) and handle sign in to every app here.
-- Typed records that any app can read. Each record type is defined by a Lexicon, so apps compose: TabHoard writes `buzz.bookhive.book` records when you save a book, and Collective reads the same records for a book club.
-- Clear consent. OAuth scopes name exactly which records an app or agent may create or read, and the person approves them.
+- Apps can reuse records they have access to. Each record type is defined by a Lexicon, so apps compose: TabHoard writes `buzz.bookhive.book` records when you save a book, and Collective reads the same records for a book club.
+- Public records are readable by anyone. OAuth scopes limit what an app or agent can do on your behalf. For private data, check Space membership and app permissions separately.
 - Spaces for groups. A Space is a private, shared set of records for a person, friends or an Atmosphere Group. Agents can be members.
 - Your own agent account. An agent can act as its own account, linked to its person with ident.link, instead of borrowing the person's account. Apps like atagents.chat and Crate expect this.
 
