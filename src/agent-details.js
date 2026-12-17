@@ -18,6 +18,7 @@ const details = [
   },
   {
     match: ["https://planner.crate.social/"],
+    llmsUrl: "https://planner.crate.social/llms.txt",
     records: "15 `social.crate.planner.*` record types, including `task`, `day`, `calendarDay`, `goal`, `routine`, `routineLog`, `checkin`, `reflection`, `compass`, `intentions` and `meetingNote`.",
     auth: "OAuth. The MCP scope is `planner:rhythms`, granted by the person in a separate consent step. The agent works in the person's planner, not as its own account.",
     spaces: "Yes. Plans live in a private Space on the person's account.",

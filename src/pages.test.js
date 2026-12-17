@@ -45,3 +45,9 @@ test("TabHoard links its verified upstream llms.txt", async () => {
   const line = llmsLine({ name: "TabHoard", slug: "tabhoard", status: "Available", description: "Save.", setupUrl: "https://tabhoard.at/" });
   assert.match(line, /The app's own llms\.txt: https:\/\/tabhoard\.at\/llms\.txt$/);
 });
+
+test("Planner links its verified upstream llms.txt", async () => {
+  const { llmsLine } = await import("./pages.js");
+  const line = llmsLine({ name: "Crate Planner", slug: "crate-planner", status: "Available", description: "Plan.", setupUrl: "https://planner.crate.social/" });
+  assert.match(line, /The app's own llms\.txt: https:\/\/planner\.crate\.social\/llms\.txt$/);
+});
