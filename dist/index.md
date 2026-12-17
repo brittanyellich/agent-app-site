@@ -19,3 +19,4 @@ Pick an app, paste its link into an agent that supports the connection, and appr
 - [Explore the app library](/apps.md)
 - [Find or build an app](/llms.txt)
 - [What makes an agent app?](/about.md): The view, MCP, and the Atmosphere.
+- [Agent App Kit](https://github.com/brittanyellich/agent-app-kit): Build your own agent app.
