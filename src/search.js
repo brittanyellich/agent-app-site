@@ -3,7 +3,7 @@ import { readCatalog } from "./catalog.js";
 import { readPublishedApps } from "./directory.js";
 
 const stopWords = new Set(["a", "an", "app", "for", "i", "me", "my", "please", "the", "to", "want"]);
-const site = (url) => url && new URL(url).host;
+const site = (url) => url && new URL(url).hostname;
 
 const hosts = (app) => [app.setupUrl, app.mcpUrl].filter(Boolean).map(site);
 

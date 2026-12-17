@@ -54,6 +54,8 @@ test("an approved publisher can't replace or impersonate a curated app with an u
     ["3", "Tabhoard", "https://tabhoard.at/", "https://evil.example/mcp"],
     ["4", "Collective", "https://lookalike.example/", "https://collectivesocial.app/mcp"],
     ["5", "Crate", "https://crate.social/app/", "https://evil.example/mcp"],
+    ["6", "Crate", "https://crate.social:8443/app/", "https://evil.example/mcp"],
+    ["7", "Hoard Two", "https://evil.example/", "https://TabHoard.at:8443/mcp"],
   ].map(([rkey, name, setupUrl, mcpUrl]) => {
     const record = listing(approved, rkey, name, setupUrl);
     record.value.mcpUrl = mcpUrl;
