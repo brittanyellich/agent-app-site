@@ -11,25 +11,45 @@ export async function readLibrary(fetchJson = fetch) {
   const publishedSites = new Map(published.map((app) => [site(app.setupUrl), app]));
   const merged = published.map((app) => {
     const card = curated.find((item) => site(item.setupUrl) === site(app.setupUrl));
-    return card?.prompt ? { prompt: card.prompt, ...app } : app;
+    const source = apps.find((item) => item.slug && item.listing?.uri === app.uri);
+    const pinned = source ? { slug: source.slug } : {};
+    return { ...(card?.prompt && { prompt: card.prompt }), ...app, ...pinned };
   });
   return withSlugs([...merged, ...curated.filter((card) => !publishedSites.has(site(card.setupUrl)))]);
 }
 
 const reservedSlugs = new Set(["admin", "app", "manage"]);
+const slugPattern = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const slugOf = (name) => name.normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "app";
+
+// A curated card can pin a stable slug for its linked listing. Other apps get slugs from their names.
+// A pinned app also answers at its name slug when no other app uses it, so renames keep old links working.
 function withSlugs(apps) {
   const used = new Set(reservedSlugs);
-  return apps.map((app) => {
-    const base = app.name.normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "app";
+  const pinned = apps.map((app) => {
+    const ok = typeof app.slug === "string" && slugPattern.test(app.slug) && app.slug.length <= 64 && !used.has(app.slug);
+    if (ok) used.add(app.slug);
+    return ok;
+  });
+  const slugged = apps.map((app, index) => {
+    if (pinned[index]) return app;
+    const base = slugOf(app.name);
     let slug = base;
     for (let n = 2; used.has(slug); n++) slug = `${base}-${n}`;
     used.add(slug);
     return { ...app, slug };
   });
+  return slugged.map((app, index) => {
+    const alias = slugOf(app.name);
+    if (!pinned[index] || used.has(alias)) return app;
+    used.add(alias);
+    return { ...app, aliases: [alias] };
+  });
 }
 
 export async function findApp(slug, fetchJson = fetch) {
-  return (await readLibrary(fetchJson)).find((app) => app.slug === slug);
+  const library = await readLibrary(fetchJson);
+  return library.find((app) => app.slug === slug) ?? library.find((app) => app.aliases?.includes(slug));
 }
 
 export async function searchApps(query, fetchJson = fetch) {
