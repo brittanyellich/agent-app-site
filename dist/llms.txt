@@ -50,4 +50,4 @@ Connect to https://agentapps.at/mcp. Start with list_publisher_listings for the 
 ## Understand agent apps
 
 - [Bring your agent to the Atmosphere](/index.md): Follow a saved book from an agent to a reading app.
-- [What makes an agent app?](/about.md): The view, MCP, and the Atmosphere.
+- [What makes an agent app?](/about.md): The view, the instructions, and the Atmosphere.
