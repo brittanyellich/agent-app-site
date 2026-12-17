@@ -43,9 +43,25 @@ test("library shows only approved publishers' valid listings, ahead of curated c
   assert.deepEqual(library.map(({ name }) => name), ["TabHoard", "Planner", "Collective", "Agent chat", "Projects"]);
   assert.equal(library[0].uri, `at://${approved}/at.agentapps.listing/1`);
   assert.equal(library[0].status, "Available");
+  assert.equal(library[0].sourceUrl, "https://github.com/brittanyellich/tabhoard");
   assert.match(library[0].prompt, /Hitchhiker/);
   assert.deepEqual(library.map(({ slug }) => slug), ["tabhoard", "planner", "collective", "agent-chat", "projects"]);
   assert.deepEqual(library[0].publisher, { did: approved, handle: "tabhoard.example" });
+});
+
+test("a published Collective listing replaces the pilot and keeps the publisher source", async () => {
+  const club = listing(approved, "3", "Collective", "https://collectivesocial.app/");
+  club.value.sourceUrl = "https://example.org/club-source";
+  const records = repos[approved]["at.agentapps.listing"];
+  records.push(club);
+  try {
+    const matches = (await readLibrary(network)).filter(app => app.name === "Collective");
+    assert.equal(matches.length, 1);
+    assert.equal(matches[0].sourceUrl, club.value.sourceUrl);
+    assert.equal(matches[0].status, "Available");
+  } finally {
+    records.pop();
+  }
 });
 
 test("keeps the last good list when the network fails and uses curated cards on first failure", async () => {
