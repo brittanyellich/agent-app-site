@@ -1,5 +1,6 @@
 // What an agent needs before connecting to each app: records, auth, Spaces and tools.
 // Only list what has been checked against the app's code or live endpoints; say "unknown" otherwise.
+// llmsUrl: set only after the app's own llms.txt answers 200 as text.
 export const statusMeanings = [
   ["Available", "Live and open for anyone to use."],
   ["Pilot", "Live, but early: open to try, with features, tools and records that may still change. Tell the person it's a pilot."],

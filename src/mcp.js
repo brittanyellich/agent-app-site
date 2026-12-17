@@ -191,11 +191,36 @@ export function handleMcp(request, url, publisherPreview = false, publisherRelea
   return explainNotAcceptable(routeMcp(request, url, publisherPreview, publisherRelease));
 }
 
+const endpointHelp = `# Agent Apps MCP endpoint
+
+This is an MCP server (Streamable HTTP). Add https://agentapps.at/mcp to an MCP client, or send JSON-RPC requests with POST and the header Accept: application/json, text/event-stream.
+
+Tools: search_apps finds apps by task, and the publisher tools prepare listings for a person to review.
+
+For agents: read https://agentapps.at/llms.txt to learn what this site offers, including the plain HTTP API at /api/apps.
+`;
+const allow = "GET, HEAD, POST, OPTIONS";
+
+// Only POST carries MCP messages. Other methods get a plain explanation instead of a bare JSON-RPC error.
+function explainEndpoint(request) {
+  const headers = { Allow: allow, "Cache-Control": "no-store" };
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
+  const wantsStream = (request.headers.get("Accept") ?? "").includes("text/event-stream");
+  if ((request.method === "GET" || request.method === "HEAD") && !wantsStream) {
+    return new Response(request.method === "HEAD" ? null : endpointHelp, { headers: { ...headers, "Content-Type": "text/markdown; charset=utf-8", Link: '</llms.txt>; rel="describedby"' } });
+  }
+  if (wantsStream && request.method === "GET") {
+    return Response.json({ jsonrpc: "2.0", id: null, error: { code: -32000, message: "This server has no GET event stream. Send JSON-RPC requests with POST. About this site: https://agentapps.at/llms.txt" } }, { status: 405, headers });
+  }
+  return new Response(`${request.method} isn't supported here. Send MCP requests with POST.\nAbout this site: https://agentapps.at/llms.txt\n`, { status: 405, headers: { ...headers, "Content-Type": "text/plain; charset=utf-8" } });
+}
+
 function routeMcp(request, url, publisherPreview, publisherRelease) {
   const origin = request.headers.get("Origin");
   if (origin && origin !== url.origin) {
     return new Response("Origin not allowed", { status: 403 });
   }
+  if (request.method !== "POST") return explainEndpoint(request);
   if (publisherPreview && url.hostname === "127.0.0.1" && url.protocol === "http:") {
     return createMcpHandler(() => makeServer(url.origin)).fetch(request);
   }
