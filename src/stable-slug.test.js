@@ -103,9 +103,12 @@ test("alias URLs redirect to the stable page and Markdown", async () => {
   const page = await worker.fetch(new Request(origin + "/apps/crate-projects/?ref=x"), env);
   assert.equal(page.status, 301);
   assert.equal(page.headers.get("Location"), origin + "/apps/projects/?ref=x");
-  const markdown = await worker.fetch(new Request(origin + "/apps/crate-projects.md"), env);
+  const bare = await worker.fetch(new Request(origin + "/apps/crate-projects"), env);
+  assert.equal(bare.status, 301);
+  assert.equal(bare.headers.get("Location"), origin + "/apps/projects/");
+  const markdown = await worker.fetch(new Request(origin + "/apps/crate-projects.md?ref=x"), env);
   assert.equal(markdown.status, 301);
-  assert.equal(markdown.headers.get("Location"), origin + "/apps/projects.md");
+  assert.equal(markdown.headers.get("Location"), origin + "/apps/projects.md?ref=x");
   assert.equal((await worker.fetch(new Request(origin + "/apps/projects/"), env)).status, 200);
   assert.match(await (await worker.fetch(new Request(origin + "/apps/projects.md"), env)).text(), /^# Crate Projects\n/);
   const { app } = await (await worker.fetch(new Request(origin + "/api/apps/crate-projects"), env)).json();
