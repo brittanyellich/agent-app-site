@@ -55,7 +55,7 @@ test("serves the live library as Markdown for agents", async () => {
   assert.match(library, /\[Planner\]\(\/apps\/planner\.md\)/);
   const llms = await (await worker.fetch(new Request(origin + "/llms.txt"), env)).text();
   assert.doesNotMatch(llms, /old\.example/);
-  assert.match(llms, /\[Collective\]\(\/apps\/collective\.md\)[\s\S]*\(Pilot\)\n\n## Publish an app\n\nUse prepare_app_listing\.[\s\S]*## Build an app/);
+  assert.match(llms, /\[Collective\]\(\/apps\/collective\.md\)[\s\S]*\(Pilot\)\. The app's own llms\.txt: https:\/\/project\.crate\.social\/llms\.txt\n\n## Publish an app\n\nUse prepare_app_listing\.[\s\S]*## Build an app/);
   const app = await worker.fetch(new Request(origin + "/apps/planner.md"), env);
   assert.equal(app.headers.get("Content-Type"), "text/markdown; charset=utf-8");
   assert.match(await app.text(), /^# Planner\n[\s\S]*Visit app: https:\/\/planner\.crate\.social\//);

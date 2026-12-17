@@ -31,3 +31,11 @@ test("llms.txt marks app summaries as generated and links an app's own llms.txt 
   assert.match(text, /summary Agent Apps generates[\s\S]*- \[TabHoard\]\(\/apps\/tabhoard\.md\): Save links\. \(Available\)\n\n## Next/);
   assert.doesNotMatch(text, /own llms\.txt: http/);
 });
+
+test("Projects links its verified upstream llms.txt", async () => {
+  const { llmsLine } = await import("./pages.js");
+  const line = llmsLine({ name: "Crate Projects", slug: "projects", status: "Available", description: "Boards.", setupUrl: "https://project.crate.social/" });
+  assert.match(line, /The app's own llms\.txt: https:\/\/project\.crate\.social\/llms\.txt$/);
+  const other = llmsLine({ name: "TabHoard", slug: "tabhoard", status: "Available", description: "Save.", setupUrl: "https://tabhoard.at/" });
+  assert.doesNotMatch(other, /own llms/);
+});
