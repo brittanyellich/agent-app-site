@@ -29,7 +29,7 @@ References: [AT Store listing schema](https://github.com/ATProtocol-Community/AT
 
 ## Cloudflare deployment
 
-The website lives in [bluesky-social/agent-app-site](https://github.com/bluesky-social/agent-app-site). The Worker serves `dist/` as static assets and handles `GET /api/apps` from the same curated `showcase.json` as the prototype server.
+The website lives in [brittanyellich/agent-app-site](https://github.com/brittanyellich/agent-app-site). The Worker serves `dist/` as static assets and handles `GET /api/apps` from the same curated `showcase.json` as the prototype server.
 
 - `npm ci` installs the locked Wrangler version. Use Node 22 or later.
 - `npm run dev` previews the Worker locally, including the static routes and API.
