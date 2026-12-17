@@ -19,7 +19,9 @@ test("the library explains statuses, per-app records, auth, Spaces and tools", (
 });
 
 test("app pages carry the same details for agents", () => {
-  assert.match(appMarkdown({ ...apps[0], uri: "at://did:plc:x/at.agentapps.listing/y" }), /## For agents\n\n- Records: Writes/);
+  assert.match(appMarkdown(apps[0]), /## For agents\n\n- Records: Writes/);
+  assert.match(appMarkdown({ ...apps[0], uri: "at://did:plc:4hodhjl2kposuchzvpiviwps/at.agentapps.listing/3n4envbxzyc26" }), /## For agents\n\n- Records: Writes/);
+  assert.match(appMarkdown({ ...apps[0], uri: "at://did:plc:x/at.agentapps.listing/y" }), /## For agents\n\n- Records, auth and tools: unknown/);
 });
 
 test("llms.txt marks app summaries as generated and links an app's own llms.txt only when verified", async () => {

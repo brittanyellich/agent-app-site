@@ -8,7 +8,12 @@ const relay = "https://relay1.us-east.bsky.network";
 const didPattern = /^did:(plc:[a-z2-7]{24}|web:[a-zA-Z0-9.-]+)$/;
 const cacheMs = 60 * 1000;
 const maxPages = 4;
+const retryMs = 15_000;
+export const maxQueuePublishers = 100;
 let cache;
+let refreshing;
+let queueCache;
+let queueRefreshing;
 
 async function getJson(fetchJson, url) {
   const response = await fetchJson(url, { redirect: "manual", signal: AbortSignal.timeout(2500) });
@@ -97,10 +102,10 @@ export async function readPublisherApps(did, fetchJson = fetch) {
   })));
 }
 
-export async function discoverPublishers(fetchJson = fetch) {
+export async function discoverPublishers(fetchJson = fetch, limit = Infinity) {
   const dids = [];
   let cursor;
-  for (let page = 0; page < maxPages; page++) {
+  for (let page = 0; page < maxPages && new Set(dids).size < limit; page++) {
     const url = new URL("/xrpc/com.atproto.sync.listReposByCollection", relay);
     url.search = new URLSearchParams({ collection: listingCollection, limit: "500", ...(cursor && { cursor }) });
     const result = await getJson(fetchJson, url);
@@ -108,7 +113,7 @@ export async function discoverPublishers(fetchJson = fetch) {
     cursor = result.cursor;
     if (!cursor) break;
   }
-  return [...new Set(dids)];
+  return [...new Set(dids)].slice(0, limit);
 }
 
 async function settle(items, read) {
@@ -116,27 +121,47 @@ async function settle(items, read) {
   return results.flatMap((result) => result.status === "fulfilled" ? [result.value] : []);
 }
 
-// Approved publishers' records, cached per isolate. A failed refresh keeps the last good result.
-export async function readPublishedApps(fetchJson = fetch, now = Date.now()) {
-  if (cache && now - cache.at < cacheMs) return cache.apps;
-  try {
-    const dids = await readApprovedDids(fetchJson);
-    const apps = (await settle(dids, (did) => readPublisherApps(did, fetchJson))).flat();
-    cache = { at: now, apps };
-  } catch {
-    cache = { at: now - cacheMs + 15_000, apps: cache?.apps ?? [] };
-  }
-  return cache.apps;
+// Approved publishers' records, cached per isolate. Concurrent requests share one refresh,
+// and a failed refresh keeps the last good result.
+export function readPublishedApps(fetchJson = fetch, now = Date.now()) {
+  if (cache && now - cache.at < cacheMs) return Promise.resolve(cache.apps);
+  refreshing ??= (async () => {
+    try {
+      const dids = await readApprovedDids(fetchJson);
+      const apps = (await settle(dids, (did) => readPublisherApps(did, fetchJson))).flat();
+      cache = { at: now, apps };
+    } catch {
+      cache = { at: now - cacheMs + retryMs, apps: cache?.apps ?? [] };
+    }
+    return cache.apps;
+  })().finally(() => { refreshing = undefined; });
+  return refreshing;
 }
 
 export function resetDirectoryCache() {
-  cache = undefined;
+  cache = refreshing = queueCache = queueRefreshing = undefined;
 }
 
-// Every publisher seen on the network, with their listings and approval state, for the admin page.
-export async function readPublisherQueue(fetchJson = fetch) {
-  const [discovered, approved] = await Promise.all([discoverPublishers(fetchJson), readApprovedDids(fetchJson)]);
-  const dids = [...new Set([...approved, ...discovered])];
+// Publishers seen on the network, with their listings and approval state, for the admin page.
+// Anyone can call this, so it's cached and shared like the library, and capped at maxQueuePublishers
+// (approved publishers first). A failed refresh serves the last good queue, or fails if there is none.
+export function readPublisherQueue(fetchJson = fetch, now = Date.now()) {
+  if (queueCache && now - queueCache.at < cacheMs) return Promise.resolve(queueCache.publishers);
+  queueRefreshing ??= buildPublisherQueue(fetchJson)
+    .then((publishers) => (queueCache = { at: now, publishers }).publishers)
+    .catch((error) => {
+      if (!queueCache) throw error;
+      queueCache = { at: now - cacheMs + retryMs, publishers: queueCache.publishers };
+      return queueCache.publishers;
+    })
+    .finally(() => { queueRefreshing = undefined; });
+  return queueRefreshing;
+}
+
+async function buildPublisherQueue(fetchJson) {
+  const [approved, discovered] = await Promise.all([
+    readApprovedDids(fetchJson), discoverPublishers(fetchJson, maxQueuePublishers)]);
+  const dids = [...new Set([...approved, ...discovered])].slice(0, maxQueuePublishers);
   return settle(dids, async (did) => {
     const { pds, handle, records } = await listRecords(did, listingCollection, fetchJson)
       .catch(() => ({ records: [] }));

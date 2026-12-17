@@ -90,10 +90,10 @@ test("a pinned slug wins collisions, and the alias yields to an app that owns th
   assert.equal(new Set(library.map(({ slug }) => slug)).size, library.length);
 });
 
-test("only the linked record gets the pinned slug", async () => {
+test("an unlinked record on the curated host is left out and the curated card keeps its slug", async () => {
   const unlinked = record(`at://${did}/at.agentapps.listing/3zzzzzzzzzzzz`, "Crate Projects", "https://project.crate.social");
   const library = await readLibrary(network({ listings: { [did]: [unlinked] } }));
-  assert.deepEqual(forSite(library).map(({ slug }) => slug), ["crate-projects"]);
+  assert.deepEqual(forSite(library).map(({ slug, uri }) => [slug, uri]), [["projects", undefined]]);
 });
 
 test("alias URLs redirect to the stable page and Markdown", async () => {
