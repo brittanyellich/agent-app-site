@@ -62,3 +62,5 @@
   .layer-navigation button:disabled{color:#5f5c7c}
 }
 @media(prefers-reduced-motion:reduce){.layer-choice{transition:none}}
+.about-outro a{font-weight:700;color:var(--accent)}
+.is-interactive .layer-nojs-tag{display:none}

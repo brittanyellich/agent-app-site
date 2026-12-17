@@ -34,6 +34,6 @@ The Atmosphere is a network of apps built on atproto. Your data lives in your ow
 - A Space keeps data private to the people (and agents) you invite.
 - Nobody has to build an integration between two apps that share a lexicon.
 
-Agent apps are an early experiment, and some of this is still changing.
+Agent apps are an early experiment, and some of this is still changing. [Read more about where it’s headed.](https://github.com/brittanyellich/agent-app-kit/blob/main/guides/patterns.md)
 
 [Explore agent apps](/apps.md) · [Build an agent app with Agent App Kit](https://github.com/brittanyellich/agent-app-kit)
