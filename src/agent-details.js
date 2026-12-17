@@ -51,6 +51,7 @@ const details = [
   },
   {
     match: ["https://project.crate.social/"],
+    llmsUrl: "https://project.crate.social/llms.txt",
     records: "`social.crate.projects.boardSpace`, `social.crate.projects.invitation`, `social.crate.projects.invitationAcceptance` and `social.crate.projects.event`. Board item record types: unknown.",
     auth: "OAuth with the agent's own identity; invitations are issued to the signed-in agent account. The MCP scope is `projects:board`. One connection covers every Space the account belongs to.",
     spaces: "Yes. Each team board lives in a private Space. Works with any Spaces-enabled PDS.",
