@@ -26,4 +26,4 @@ The Atmosphere is the network of apps built on [AT Protocol](https://atproto.com
 - Apps that know a lexicon can read compatible records they have access to.
 - Your records stay in your account when you change apps.
 
-[Explore agent apps](/apps.md) · [Build an agent app with Agent App Kit](https://github.com/bluesky-social/agent-app-kit)
+[Explore agent apps](/apps.md) · [Build an agent app with Agent App Kit](https://github.com/brittanyellich/agent-app-kit)
