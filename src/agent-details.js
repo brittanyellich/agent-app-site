@@ -10,6 +10,7 @@ export const statusMeanings = [
 const details = [
   {
     match: ["https://tabhoard.at/"],
+    llmsUrl: "https://tabhoard.at/llms.txt",
     records: "Writes `network.cosmik.card`, `network.cosmik.collection` and `network.cosmik.collectionLink` (Semble) for links and `buzz.bookhive.book` (BookHive) for books. Create only; it doesn't edit or delete.",
     auth: "OAuth on the person's own account. The MCP scope is `saves`; the PDS grant is `repo:<collection>?action=create` for those four collections. Records are written to the person's repo and are public.",
     spaces: "No. Saves are public records.",

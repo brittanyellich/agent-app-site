@@ -24,7 +24,7 @@ test("app pages carry the same details for agents", () => {
 
 test("llms.txt marks app summaries as generated and links an app's own llms.txt only when verified", async () => {
   const { llmsLine, llmsText } = await import("./pages.js");
-  const app = { name: "TabHoard", slug: "tabhoard", status: "Available", description: "Save links.", setupUrl: "https://tabhoard.at/" };
+  const app = { name: "TabHoard", slug: "tabhoard", status: "Available", description: "Save links.", setupUrl: "https://unverified.example/" };
   assert.equal(llmsLine(app, { llmsUrl: "https://tabhoard.at/llms.txt" }), "- [TabHoard](/apps/tabhoard.md): Save links. (Available). The app's own llms.txt: https://tabhoard.at/llms.txt");
   assert.equal(llmsLine(app, undefined), "- [TabHoard](/apps/tabhoard.md): Save links. (Available)");
   const text = llmsText("## Find an app\n\n- [App library](/apps.md): old\n\n## Next\n", [app]);
@@ -36,6 +36,12 @@ test("Projects links its verified upstream llms.txt", async () => {
   const { llmsLine } = await import("./pages.js");
   const line = llmsLine({ name: "Crate Projects", slug: "projects", status: "Available", description: "Boards.", setupUrl: "https://project.crate.social/" });
   assert.match(line, /The app's own llms\.txt: https:\/\/project\.crate\.social\/llms\.txt$/);
-  const other = llmsLine({ name: "TabHoard", slug: "tabhoard", status: "Available", description: "Save.", setupUrl: "https://tabhoard.at/" });
+  const other = llmsLine({ name: "Crate", slug: "crate", status: "Available", description: "Context.", setupUrl: "https://crate.social/app/" });
   assert.doesNotMatch(other, /own llms/);
+});
+
+test("TabHoard links its verified upstream llms.txt", async () => {
+  const { llmsLine } = await import("./pages.js");
+  const line = llmsLine({ name: "TabHoard", slug: "tabhoard", status: "Available", description: "Save.", setupUrl: "https://tabhoard.at/" });
+  assert.match(line, /The app's own llms\.txt: https:\/\/tabhoard\.at\/llms\.txt$/);
 });
