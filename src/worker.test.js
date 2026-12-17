@@ -94,3 +94,21 @@ test("Atmosphere MCP client metadata is a public native client that ships in eve
   const headers = await readFile(new URL("../dist/_headers", import.meta.url), "utf8");
   assert.match(headers, /^\/atmosphere-mcp\/client-metadata\.json\n  Content-Type: application\/json\n  Cache-Control: public, max-age=300\n/m);
 });
+
+test("hosted Atmosphere MCP client metadata is the exact Kit payload for a confidential web client", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { createHash } = await import("node:crypto");
+  const path = "/atmosphere-mcp/hosted/client-metadata.json";
+  const bytes = await readFile(new URL(`../dist${path}`, import.meta.url));
+  assert.equal(createHash("sha256").update(bytes).digest("hex"), "4c48d975882de33064d63c920212716e3a28bb1d68b543da86e0542611d92c47");
+  const meta = JSON.parse(bytes.toString("utf8"));
+  assert.equal(meta.client_id, `https://agentapps.at${path}`);
+  assert.equal(meta.application_type, "web");
+  assert.equal(meta.token_endpoint_auth_method, "private_key_jwt");
+  for (const url of [...meta.redirect_uris, meta.jwks_uri]) assert.equal(new URL(url).origin, "https://mcp.agentapps.at");
+  assert.ok(!("jwks" in meta), "keys are served by the Worker, not embedded");
+  const ignored = (await readFile(new URL("../dist/.assetsignore", import.meta.url), "utf8")).split("\n").map((rule) => rule.trim());
+  assert.ok(!ignored.some((rule) => rule && !rule.startsWith("#") && path.startsWith(rule.replace(/\*$/, ""))));
+  const headers = await readFile(new URL("../dist/_headers", import.meta.url), "utf8");
+  assert.match(headers, /^\/atmosphere-mcp\/hosted\/client-metadata\.json\n  Content-Type: application\/json\n  Cache-Control: public, max-age=300\n/m);
+});

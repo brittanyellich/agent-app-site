@@ -6,3 +6,6 @@
 /atmosphere-mcp/client-metadata.json
   Content-Type: application/json
   Cache-Control: public, max-age=300
+/atmosphere-mcp/hosted/client-metadata.json
+  Content-Type: application/json
+  Cache-Control: public, max-age=300
