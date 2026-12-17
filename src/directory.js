@@ -14,6 +14,7 @@ let cache;
 let refreshing;
 let queueCache;
 let queueRefreshing;
+let generation = 0;
 
 async function getJson(fetchJson, url) {
   const response = await fetchJson(url, { redirect: "manual", signal: AbortSignal.timeout(2500) });
@@ -125,20 +126,26 @@ async function settle(items, read) {
 // and a failed refresh keeps the last good result.
 export function readPublishedApps(fetchJson = fetch, now = Date.now()) {
   if (cache && now - cache.at < cacheMs) return Promise.resolve(cache.apps);
-  refreshing ??= (async () => {
+  if (refreshing) return refreshing;
+  const started = generation;
+  const current = (async () => {
     try {
       const dids = await readApprovedDids(fetchJson);
       const apps = (await settle(dids, (did) => readPublisherApps(did, fetchJson))).flat();
-      cache = { at: now, apps };
+      if (started === generation) cache = { at: now, apps };
+      return apps;
     } catch {
+      if (started !== generation) return [];
       cache = { at: now - cacheMs + retryMs, apps: cache?.apps ?? [] };
+      return cache.apps;
     }
-    return cache.apps;
-  })().finally(() => { refreshing = undefined; });
-  return refreshing;
+  })().finally(() => { if (refreshing === current) refreshing = undefined; });
+  refreshing = current;
+  return current;
 }
 
 export function resetDirectoryCache() {
+  generation++;
   cache = refreshing = queueCache = queueRefreshing = undefined;
 }
 
@@ -147,15 +154,21 @@ export function resetDirectoryCache() {
 // (approved publishers first). A failed refresh serves the last good queue, or fails if there is none.
 export function readPublisherQueue(fetchJson = fetch, now = Date.now()) {
   if (queueCache && now - queueCache.at < cacheMs) return Promise.resolve(queueCache.publishers);
-  queueRefreshing ??= buildPublisherQueue(fetchJson)
-    .then((publishers) => (queueCache = { at: now, publishers }).publishers)
+  if (queueRefreshing) return queueRefreshing;
+  const started = generation;
+  const current = buildPublisherQueue(fetchJson)
+    .then((publishers) => {
+      if (started === generation) queueCache = { at: now, publishers };
+      return publishers;
+    })
     .catch((error) => {
-      if (!queueCache) throw error;
+      if (started !== generation || !queueCache) throw error;
       queueCache = { at: now - cacheMs + retryMs, publishers: queueCache.publishers };
       return queueCache.publishers;
     })
-    .finally(() => { queueRefreshing = undefined; });
-  return queueRefreshing;
+    .finally(() => { if (queueRefreshing === current) queueRefreshing = undefined; });
+  queueRefreshing = current;
+  return current;
 }
 
 async function buildPublisherQueue(fetchJson) {

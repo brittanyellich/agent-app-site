@@ -146,3 +146,20 @@ test("the admin queue is cached, shares one refresh, caps publishers and recover
   assert.equal(queue[0].did, approved);
   assert.ok(listings <= maxQueuePublishers);
 });
+
+test("a refresh that started before a reset doesn't repopulate the cache", async () => {
+  let release;
+  const gate = new Promise((resolve) => { release = resolve; });
+  const slow = async (url) => { await gate; return network(url); };
+  const stale = readPublisherQueue(slow, 0);
+  const staleApps = readPublishedApps(slow, 0);
+  resetDirectoryCache();
+  release();
+  await Promise.all([stale, staleApps]);
+  let calls = 0;
+  await readPublisherQueue((url) => { calls++; return network(url); }, 1);
+  assert.ok(calls > 0);
+  calls = 0;
+  await readPublishedApps((url) => { calls++; return network(url); }, 1);
+  assert.ok(calls > 0);
+});
