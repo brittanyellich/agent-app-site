@@ -35,6 +35,11 @@
   },
   {
     "name": "Projects",
+    "slug": "projects",
+    "listing": {
+      "uri": "at://did:plc:4hodhjl2kposuchzvpiviwps/at.agentapps.listing/3n4tqzsndos2r",
+      "pds": "https://pds.crate.social"
+    },
     "description": "A shared project board for your team and your agents. People and coding agents claim work, report progress, and ask for decisions in a private Space on AT Protocol.",
     "prompt": "What's the next task on our board? Claim it and report progress.",
     "status": "Pilot",

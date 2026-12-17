@@ -26,6 +26,7 @@ async function route(request, env) {
     const appMd = url.pathname.match(/^\/apps\/([a-z0-9-]{1,64})\.md$/);
     if (appMd) {
       const app = await findApp(appMd[1]);
+      if (app && app.slug !== appMd[1]) return Response.redirect(`${url.origin}/apps/${app.slug}.md`, 301);
       return app ? new Response(appMarkdown(app), { headers: markdown }) : new Response("App not found\n", { status: 404 });
     }
     const appPage = url.pathname.match(/^\/apps\/([a-z0-9-]{1,64})\/?$/);
@@ -33,6 +34,7 @@ async function route(request, env) {
       if (!url.pathname.endsWith("/")) return Response.redirect(`${url.origin}/apps/${appPage[1]}/${url.search}`, 308);
       const [page, app] = await Promise.all([env.ASSETS.fetch(new Request(new URL("/apps/app/", url), request)), findApp(appPage[1])]);
       if (!app) return new Response(page.body, { status: 404, headers: page.headers });
+      if (app.slug !== appPage[1]) return Response.redirect(`${url.origin}/apps/${app.slug}/${url.search}`, 301);
       return renderAppPage(page, app);
     }
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
