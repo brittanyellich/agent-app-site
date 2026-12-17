@@ -108,12 +108,19 @@ test("non-POST requests to /mcp explain the endpoint and point to llms.txt", asy
   assert.equal(options.headers.get("Allow"), "GET, HEAD, POST, OPTIONS");
   const stream = await at("GET", { Accept: "text/event-stream" });
   assert.equal(stream.status, 405);
-  assert.match((await stream.json()).error.message, /POST[\s\S]*llms\.txt/);
+  assert.equal(stream.headers.get("Content-Type"), "text/plain; charset=utf-8");
+  assert.equal(stream.headers.get("Link"), '</llms.txt>; rel="describedby"');
+  const streamBody = await stream.text();
+  assert.match(streamBody, /POST[\s\S]*llms\.txt/);
+  assert.doesNotMatch(streamBody, /jsonrpc/);
   for (const method of ["DELETE", "PUT", "PATCH"]) {
     const response = await at(method);
     assert.equal(response.status, 405);
     assert.equal(response.headers.get("Allow"), "GET, HEAD, POST, OPTIONS");
-    assert.match(await response.text(), /POST[\s\S]*llms\.txt/);
+    assert.equal(response.headers.get("Link"), '</llms.txt>; rel="describedby"');
+    const text = await response.text();
+    assert.match(text, /POST[\s\S]*llms\.txt/);
+    assert.doesNotMatch(text, /jsonrpc/);
   }
   assert.equal((await at("GET", { Origin: "https://evil.example" })).status, 403);
 });

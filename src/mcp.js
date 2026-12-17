@@ -209,10 +209,8 @@ function explainEndpoint(request) {
   if ((request.method === "GET" || request.method === "HEAD") && !wantsStream) {
     return new Response(request.method === "HEAD" ? null : endpointHelp, { headers: { ...headers, "Content-Type": "text/markdown; charset=utf-8", Link: '</llms.txt>; rel="describedby"' } });
   }
-  if (wantsStream && request.method === "GET") {
-    return Response.json({ jsonrpc: "2.0", id: null, error: { code: -32000, message: "This server has no GET event stream. Send JSON-RPC requests with POST. About this site: https://agentapps.at/llms.txt" } }, { status: 405, headers });
-  }
-  return new Response(`${request.method} isn't supported here. Send MCP requests with POST.\nAbout this site: https://agentapps.at/llms.txt\n`, { status: 405, headers: { ...headers, "Content-Type": "text/plain; charset=utf-8" } });
+  if (request.method === "HEAD") return new Response(null, { status: 405, headers: { ...headers, Link: '</llms.txt>; rel="describedby"' } });
+  return new Response(`${request.method === "GET" ? "GET event streams aren't" : `${request.method} isn't`} supported here. Send MCP requests with POST.\nAbout this site: https://agentapps.at/llms.txt\n`, { status: 405, headers: { ...headers, "Content-Type": "text/plain; charset=utf-8", Link: '</llms.txt>; rel="describedby"' } });
 }
 
 function routeMcp(request, url, publisherPreview, publisherRelease) {
