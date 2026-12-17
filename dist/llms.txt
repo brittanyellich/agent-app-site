@@ -42,10 +42,10 @@ Connect to https://agentapps.at/mcp. Start with list_publisher_listings for the 
 
 ## Build an app
 
-- [Agent App Kit](https://github.com/bluesky-social/agent-app-kit): Start by identifying the task, whose identity acts, and who may read and write the data.
-- [Kit publishing guide](https://github.com/bluesky-social/agent-app-kit/blob/main/guides/discovery.md): Prepare an app landing URL and publish a public app profile.
-- [Kit llms.txt](https://github.com/bluesky-social/agent-app-kit/blob/main/llms.txt): The kit's agent entry point: why build on atproto, what to check before you build, and where to start.
-- [Suggested patterns and open questions](https://github.com/bluesky-social/agent-app-kit/blob/main/guides/patterns.md): Patterns we suggest but haven't standardized, such as a norms file for each Space.
+- [Agent App Kit](https://github.com/brittanyellich/agent-app-kit): Start by identifying the task, whose identity acts, and who may read and write the data.
+- [Kit publishing guide](https://github.com/brittanyellich/agent-app-kit/blob/main/guides/discovery.md): Prepare an app landing URL and publish a public app profile.
+- [Kit llms.txt](https://github.com/brittanyellich/agent-app-kit/blob/main/llms.txt): The kit's agent entry point: why build on atproto, what to check before you build, and where to start.
+- [Suggested patterns and open questions](https://github.com/brittanyellich/agent-app-kit/blob/main/guides/patterns.md): Patterns we suggest but haven't standardized, such as a norms file for each Space.
 
 ## Understand agent apps
 
