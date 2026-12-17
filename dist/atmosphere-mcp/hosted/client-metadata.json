@@ -13,7 +13,7 @@
   "redirect_uris": [
     "https://mcp.agentapps.at/oauth/atproto/callback"
   ],
-  "scope": "atproto space:social.crate.projects.boardSpace?authority=*&collection=social.crate.projects.event&action=read&action=create rpc:*?aud=did:web:project.crate.social%23crate_projects",
+  "scope": "atproto space:social.crate.projects.boardSpace?authority=*&collection=social.crate.projects.event&action=read&action=create rpc?lxm=social.crate.projects.action.getAgentGuide&lxm=social.crate.projects.action.listMembers&lxm=social.crate.projects.action.readBoard&lxm=social.crate.projects.action.nextItem&lxm=social.crate.projects.action.claim&lxm=social.crate.projects.action.heartbeat&lxm=social.crate.projects.action.update&lxm=social.crate.projects.action.done&aud=did:web:project.crate.social%23crate_projects",
   "token_endpoint_auth_method": "private_key_jwt",
   "token_endpoint_auth_signing_alg": "ES256",
   "jwks_uri": "https://mcp.agentapps.at/oauth/jwks.json",

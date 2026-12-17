@@ -85,7 +85,7 @@ test("Atmosphere MCP client metadata is a public native client that ships in eve
     grant_types: ["authorization_code", "refresh_token"],
     response_types: ["code"],
     redirect_uris: ["http://127.0.0.1/callback"],
-    scope: "atproto space:social.crate.projects.boardSpace?authority=*&collection=social.crate.projects.event&action=read&action=create rpc:*?aud=did:web:project.crate.social%23crate_projects",
+    scope: "atproto space:social.crate.projects.boardSpace?authority=*&collection=social.crate.projects.event&action=read&action=create rpc?lxm=social.crate.projects.action.getAgentGuide&lxm=social.crate.projects.action.listMembers&lxm=social.crate.projects.action.readBoard&lxm=social.crate.projects.action.nextItem&lxm=social.crate.projects.action.claim&lxm=social.crate.projects.action.heartbeat&lxm=social.crate.projects.action.update&lxm=social.crate.projects.action.done&aud=did:web:project.crate.social%23crate_projects",
     token_endpoint_auth_method: "none",
     dpop_bound_access_tokens: true,
   });
@@ -100,7 +100,7 @@ test("hosted Atmosphere MCP client metadata is the exact Kit payload for a confi
   const { createHash } = await import("node:crypto");
   const path = "/atmosphere-mcp/hosted/client-metadata.json";
   const bytes = await readFile(new URL(`../dist${path}`, import.meta.url));
-  assert.equal(createHash("sha256").update(bytes).digest("hex"), "4c48d975882de33064d63c920212716e3a28bb1d68b543da86e0542611d92c47");
+  assert.equal(createHash("sha256").update(bytes).digest("hex"), "7ac5a193396fc43755db71e54cf78d3944f4d8214fa461931b6b0505b783c017");
   const meta = JSON.parse(bytes.toString("utf8"));
   assert.equal(meta.client_id, `https://agentapps.at${path}`);
   assert.equal(meta.application_type, "web");
