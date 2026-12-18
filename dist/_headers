@@ -4,12 +4,6 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
-/atmosphere-mcp/client-metadata.json
-  Content-Type: application/json
-  Cache-Control: public, max-age=300
-/atmosphere-mcp/hosted/client-metadata.json
-  Content-Type: application/json
-  Cache-Control: public, max-age=300
 /.well-known/security.txt
   Content-Type: text/plain; charset=utf-8
   Cache-Control: public, max-age=3600
