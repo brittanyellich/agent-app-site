@@ -74,43 +74,23 @@ test("security headers match dist/_headers and are added to worker responses", a
   for (const [name, value] of Object.entries(SECURITY_HEADERS)) assert.equal(response.headers.get(name), value);
 });
 
-test("Atmosphere MCP client metadata is a public native client that ships in every build", async () => {
-  const { readFile } = await import("node:fs/promises");
-  const meta = JSON.parse(await readFile(new URL("../dist/atmosphere-mcp/client-metadata.json", import.meta.url), "utf8"));
-  assert.deepEqual(meta, {
-    client_id: "https://agentapps.at/atmosphere-mcp/client-metadata.json",
-    client_name: "Atmosphere MCP",
-    client_uri: "https://agentapps.at/atmosphere-mcp",
-    application_type: "native",
-    grant_types: ["authorization_code", "refresh_token"],
-    response_types: ["code"],
-    redirect_uris: ["http://127.0.0.1/callback"],
-    scope: "atproto space:social.crate.projects.boardSpace?authority=*&collection=social.crate.projects.event&action=read&action=create rpc?lxm=social.crate.projects.action.getAgentGuide&lxm=social.crate.projects.action.listMembers&lxm=social.crate.projects.action.readBoard&lxm=social.crate.projects.action.nextItem&lxm=social.crate.projects.action.claim&lxm=social.crate.projects.action.heartbeat&lxm=social.crate.projects.action.update&lxm=social.crate.projects.action.done&aud=did:web:project.crate.social%23crate_projects",
-    token_endpoint_auth_method: "none",
-    dpop_bound_access_tokens: true,
-  });
-  const ignored = (await readFile(new URL("../dist/.assetsignore", import.meta.url), "utf8")).split("\n").map((rule) => rule.trim());
-  assert.ok(!ignored.some((rule) => rule && "/atmosphere-mcp/client-metadata.json".startsWith(rule.replace(/\*$/, ""))));
-  const headers = await readFile(new URL("../dist/_headers", import.meta.url), "utf8");
-  assert.match(headers, /^\/atmosphere-mcp\/client-metadata\.json\n  Content-Type: application\/json\n  Cache-Control: public, max-age=300\n/m);
-});
-
-test("hosted Atmosphere MCP client metadata is the exact Kit payload for a confidential web client", async () => {
-  const { readFile } = await import("node:fs/promises");
-  const { createHash } = await import("node:crypto");
-  const path = "/atmosphere-mcp/hosted/client-metadata.json";
-  const bytes = await readFile(new URL(`../dist${path}`, import.meta.url));
-  assert.equal(createHash("sha256").update(bytes).digest("hex"), "7ac5a193396fc43755db71e54cf78d3944f4d8214fa461931b6b0505b783c017");
-  const meta = JSON.parse(bytes.toString("utf8"));
-  assert.equal(meta.client_id, `https://agentapps.at${path}`);
-  assert.equal(meta.application_type, "web");
-  assert.equal(meta.token_endpoint_auth_method, "private_key_jwt");
-  for (const url of [...meta.redirect_uris, meta.jwks_uri]) assert.equal(new URL(url).origin, "https://mcp.agentapps.at");
-  assert.ok(!("jwks" in meta), "keys are served by the Worker, not embedded");
-  const ignored = (await readFile(new URL("../dist/.assetsignore", import.meta.url), "utf8")).split("\n").map((rule) => rule.trim());
-  assert.ok(!ignored.some((rule) => rule && !rule.startsWith("#") && path.startsWith(rule.replace(/\*$/, ""))));
-  const headers = await readFile(new URL("../dist/_headers", import.meta.url), "utf8");
-  assert.match(headers, /^\/atmosphere-mcp\/hosted\/client-metadata\.json\n  Content-Type: application\/json\n  Cache-Control: public, max-age=300\n/m);
+test("the retired Atmosphere MCP page and client metadata are gone from every output", async () => {
+  const { readdir, readFile, stat } = await import("node:fs/promises");
+  const retired = ["/atmosphere-mcp", "/atmosphere-mcp/", "/atmosphere-mcp/client-metadata.json", "/atmosphere-mcp/hosted/client-metadata.json", "/atmosphere-mcp/hosted/"];
+  await assert.rejects(stat(new URL("../dist/atmosphere-mcp", import.meta.url)));
+  const pattern = /atmosphere-mcp|Atmosphere MCP|mcp\.agentapps\.at/i;
+  async function* files(dir) {
+    for (const entry of await readdir(dir, { withFileTypes: true })) {
+      const url = new URL(entry.name + (entry.isDirectory() ? "/" : ""), dir);
+      if (entry.isDirectory()) yield* files(url);
+      else if (/\.(html|js|json|md|txt|css|xml|webmanifest)$|^_headers$|^_redirects$/.test(entry.name)) yield url;
+    }
+  }
+  for await (const url of files(new URL("../dist/", import.meta.url))) assert.doesNotMatch(await readFile(url, "utf8"), pattern, url.pathname);
+  for (const file of ["../showcase.json", "../wrangler.jsonc"]) assert.doesNotMatch(await readFile(new URL(file, import.meta.url), "utf8"), pattern, file);
+  const env = { ASSETS: { fetch: (request) => new URL(request.url).pathname.startsWith("/atmosphere-mcp") ? new Response("Not found", { status: 404 }) : new Response("# Agent Apps\n\n- [App library](/apps.md): x\n\n## Next\n") } };
+  for (const path of retired) assert.equal((await worker.fetch(new Request(origin + path), env)).status, 404, path);
+  for (const path of ["/llms.txt", "/apps.md", "/api/apps"]) assert.doesNotMatch(await (await worker.fetch(new Request(origin + path), env)).text(), pattern, path);
 });
 
 test("security.txt is the same approved file at both paths and ships in every build", async () => {
