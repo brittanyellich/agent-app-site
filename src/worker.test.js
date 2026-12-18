@@ -112,3 +112,19 @@ test("hosted Atmosphere MCP client metadata is the exact Kit payload for a confi
   const headers = await readFile(new URL("../dist/_headers", import.meta.url), "utf8");
   assert.match(headers, /^\/atmosphere-mcp\/hosted\/client-metadata\.json\n  Content-Type: application\/json\n  Cache-Control: public, max-age=300\n/m);
 });
+
+test("security.txt is the same approved file at both paths and ships in every build", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const expected = "Contact: https://github.com/brittanyellich/agent-app-site/security/advisories/new\nExpires: 2027-12-18T00:00:00.000Z\nPreferred-Languages: en\nCanonical: https://agentapps.at/.well-known/security.txt\n";
+  const files = ["/.well-known/security.txt", "/security.txt"];
+  const ignored = (await readFile(new URL("../dist/.assetsignore", import.meta.url), "utf8")).split("\n").map((rule) => rule.trim());
+  const headers = await readFile(new URL("../dist/_headers", import.meta.url), "utf8");
+  const wrangler = await readFile(new URL("../wrangler.jsonc", import.meta.url), "utf8");
+  for (const path of files) {
+    assert.equal(await readFile(new URL(`../dist${path}`, import.meta.url), "utf8"), expected);
+    assert.ok(!ignored.some((rule) => rule && !rule.startsWith("#") && path.startsWith(rule.replace(/\*$/, ""))), path);
+    assert.match(headers, new RegExp(`^${path.replace(/[.]/g, "\\.")}\\n  Content-Type: text/plain; charset=utf-8\\n`, "m"));
+    assert.ok(!wrangler.includes(`"${path}"`), "served as a static asset, not by the Worker");
+  }
+  assert.ok(new Date("2027-12-18T00:00:00.000Z") > new Date(), "Expires is in the future");
+});
