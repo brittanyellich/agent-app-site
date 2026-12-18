@@ -1,3 +1,4 @@
+import showcase from "../showcase.json" with { type: "json" };
 // What an agent needs before connecting to each app: records, auth, Spaces and tools.
 // Only list what has been checked against the app's code or live endpoints; say "unknown" otherwise.
 // llmsUrl: set only after the app's own llms.txt answers 200 as text.
@@ -65,7 +66,11 @@ const details = [
 // Live apps that aren't in the library yet, with the same details.
 export const unlisted = [];
 
+// Curated notes describe the real app, so a published record gets them only when a curated card pins its URI.
+const pinnedUris = new Set(showcase.map((card) => card.listing?.uri).filter(Boolean));
+
 export function agentDetails(app) {
+  if (app.uri && !pinnedUris.has(app.uri)) return undefined;
   const urls = [app.setupUrl, app.mcpUrl, app.sourceUrl].filter(Boolean);
   return details.find(({ match }) => match.some((prefix) => urls.some((url) => url.startsWith(prefix))));
 }

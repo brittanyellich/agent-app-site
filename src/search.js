@@ -3,24 +3,30 @@ import { readCatalog } from "./catalog.js";
 import { readPublishedApps } from "./directory.js";
 
 const stopWords = new Set(["a", "an", "app", "for", "i", "me", "my", "please", "the", "to", "want"]);
-const site = (url) => url && new URL(url).host;
+const site = (url) => url && new URL(url).hostname;
+
+const hosts = (app) => [app.setupUrl, app.mcpUrl].filter(Boolean).map(site);
 
 // Approved publishers' records come first. Curated cards fill in apps that are not published yet.
+// Only a record whose URI a curated card pins can replace that card or inherit its prompt and slug.
+// Unpinned records on a curated card's hosts are left out, so an approved publisher can't impersonate a curated app.
 export async function readLibrary(fetchJson = fetch) {
   const [published, curated] = await Promise.all([readPublishedApps(fetchJson), readCatalog(apps, fetchJson)]);
-  const publishedSites = new Map(published.map((app) => [site(app.setupUrl), app]));
-  const merged = published.map((app) => {
-    const card = curated.find((item) => site(item.setupUrl) === site(app.setupUrl));
-    const source = apps.find((item) => item.slug && item.listing?.uri === app.uri);
-    const pinned = source ? { slug: source.slug } : {};
-    return {
-      ...(card?.sourceUrl && card.setupUrl === app.setupUrl && { sourceUrl: card.sourceUrl }),
-      ...(card?.prompt && { prompt: card.prompt }),
+  const protectedHosts = new Set(apps.flatMap(hosts));
+  const merged = published.flatMap((app) => {
+    const index = apps.findIndex((item) => item.listing?.uri === app.uri);
+    if (index < 0) return hosts(app).some((host) => protectedHosts.has(host)) ? [] : [app];
+    const source = apps[index];
+    const card = curated[index];
+    return [{
+      ...(card.sourceUrl && card.setupUrl === app.setupUrl && { sourceUrl: card.sourceUrl }),
+      ...(card.prompt && { prompt: card.prompt }),
       ...app,
-      ...pinned,
-    };
+      ...(source.slug && { slug: source.slug }),
+    }];
   });
-  return withSlugs([...merged, ...curated.filter((card) => !publishedSites.has(site(card.setupUrl)))]);
+  const shown = new Set(merged.map((app) => app.uri));
+  return withSlugs([...merged, ...curated.filter((card, index) => !shown.has(apps[index].listing?.uri))]);
 }
 
 const reservedSlugs = new Set(["admin", "app", "manage"]);

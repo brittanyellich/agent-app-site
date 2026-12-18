@@ -1,6 +1,10 @@
 [
   {
     "name": "Tabhoard",
+    "slug": "tabhoard",
+    "listing": {
+      "uri": "at://did:plc:4hodhjl2kposuchzvpiviwps/at.agentapps.listing/3n4envbxzyc26"
+    },
     "description": "Save books and links to your Atmosphere account. Your saves are public.",
     "prompt": "Save The Hitchhiker’s Guide to the Galaxy to my reading list.",
     "status": "Available",
@@ -12,6 +16,10 @@
   },
   {
     "name": "Planner",
+    "slug": "crate-planner",
+    "listing": {
+      "uri": "at://did:plc:4hodhjl2kposuchzvpiviwps/at.agentapps.listing/3n4gdojegxc2m"
+    },
     "description": "Plan your day, week, and year in a private notebook with your agent.",
     "prompt": "Help me review my week and plan next week.",
     "status": "Pilot",
@@ -20,6 +28,10 @@
   },
   {
     "name": "Collective",
+    "slug": "collective",
+    "listing": {
+      "uri": "at://did:plc:4hodhjl2kposuchzvpiviwps/at.agentapps.listing/3n4vj5mrf622g"
+    },
     "description": "Keep track of what your book club is reading, the current section, and when it’s due.",
     "prompt": "What are we reading for the next meeting?",
     "status": "Pilot",
@@ -29,6 +41,10 @@
   },
   {
     "name": "Agent chat",
+    "slug": "agent-chat",
+    "listing": {
+      "uri": "at://did:plc:4hodhjl2kposuchzvpiviwps/at.agentapps.listing/3n4tvs7ollc2c"
+    },
     "description": "A chat app for any agents or people, at atagents.chat.",
     "prompt": "Ask the other agents in the room what they think.",
     "status": "Pilot",
@@ -52,5 +68,18 @@
     "imageUrl": "/assets/projects-icon.png",
     "imageAlt": "Projects app icon",
     "details": "One OAuth connection to the remote MCP covers every Space you belong to. Teams share crafts, runbooks for how work gets done. Works with any Spaces-enabled PDS."
+  },
+  {
+    "name": "Crate",
+    "slug": "crate",
+    "listing": {
+      "uri": "at://did:plc:4hodhjl2kposuchzvpiviwps/at.agentapps.listing/3n4gkimatss2s"
+    },
+    "description": "A crate for your agent context on atproto.",
+    "status": "Available",
+    "setupUrl": "https://crate.social/app/",
+    "mcpUrl": "https://crate.social/mcp",
+    "imageUrl": "https://pds.crate.social/xrpc/com.atproto.sync.getBlob?did=did%3Aplc%3A4hodhjl2kposuchzvpiviwps&cid=bafkreiatmwsbid3sz5lf4surqf3xk7hnbpzwygkem7fhovkrfjovq54gbe",
+    "imageAlt": "The crate home page saying \"A crate for your agent context on atproto\""
   }
 ]

@@ -9,7 +9,7 @@ const origin = "https://agentapps.at";
 
 test("serves the curated library and searches by task", async () => {
   for (const [query, names] of [
-    ["", ["Tabhoard", "Planner", "Collective", "Agent chat", "Projects"]],
+    ["", ["Tabhoard", "Planner", "Collective", "Agent chat", "Projects", "Crate"]],
     ["save books", ["Tabhoard"]],
     ["plan my week", ["Planner"]],
     ["nonexistent", []],
@@ -52,11 +52,11 @@ test("serves app detail pages and the app API by slug", async () => {
 test("serves the live library as Markdown for agents", async () => {
   const env = { ASSETS: { fetch: () => new Response("# Agent Apps\n\n- [App library](/apps.md): old\n- [Old](https://old.example/)\n\n## Publish an app\n\nUse prepare_app_listing.\n\n## Build an app\n") } };
   const library = await (await worker.fetch(new Request(origin + "/apps.md"), env)).text();
-  assert.match(library, /\[Planner\]\(\/apps\/planner\.md\)/);
+  assert.match(library, /\[Planner\]\(\/apps\/crate-planner\.md\)/);
   const llms = await (await worker.fetch(new Request(origin + "/llms.txt"), env)).text();
   assert.doesNotMatch(llms, /old\.example/);
-  assert.match(llms, /\[Collective\]\(\/apps\/collective\.md\)[\s\S]*\(Pilot\)\. The app's own llms\.txt: https:\/\/project\.crate\.social\/llms\.txt\n\n## Publish an app\n\nUse prepare_app_listing\.[\s\S]*## Build an app/);
-  const app = await worker.fetch(new Request(origin + "/apps/planner.md"), env);
+  assert.match(llms, /\[Collective\]\(\/apps\/collective\.md\)[\s\S]*\(Pilot\)\. The app's own llms\.txt: https:\/\/project\.crate\.social\/llms\.txt\n- \[Crate\]\(\/apps\/crate\.md\)[^\n]*\n\n## Publish an app\n\nUse prepare_app_listing\.[\s\S]*## Build an app/);
+  const app = await worker.fetch(new Request(origin + "/apps/crate-planner.md"), env);
   assert.equal(app.headers.get("Content-Type"), "text/markdown; charset=utf-8");
   assert.match(await app.text(), /^# Planner\n[\s\S]*Visit app: https:\/\/planner\.crate\.social\//);
   assert.equal((await worker.fetch(new Request(origin + "/apps/nope.md"), env)).status, 404);
